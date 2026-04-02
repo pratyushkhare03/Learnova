@@ -1,0 +1,369 @@
+{% extends 'base.html' %}
+
+{% block title %}Bookmarks - Learnova{% endblock %}
+
+{% block extra_css %}
+<style>
+    .bookmarks-container {
+        padding: 2rem 1.5rem;
+        max-width: 1000px;
+        margin: 0 auto;
+    }
+
+    .page-header {
+        text-align: center;
+        margin-bottom: 3rem;
+    }
+
+    .page-title {
+        font-size: 2.5rem;
+        font-weight: 700;
+        background: linear-gradient(135deg, #6366f1, #8b5cf6);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        background-clip: text;
+        margin-bottom: 1rem;
+    }
+
+    .bookmarks-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(350px, 1fr));
+        gap: 1.5rem;
+    }
+
+    .bookmark-card {
+        background: rgba(15, 23, 42, 0.8);
+        border: 1px solid rgba(99, 102, 241, 0.2);
+        border-radius: 1rem;
+        overflow: hidden;
+        transition: all 0.3s ease;
+        position: relative;
+    }
+
+    .bookmark-card:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 20px 40px rgba(99, 102, 241, 0.2);
+        border-color: rgba(99, 102, 241, 0.4);
+    }
+
+    .bookmark-image {
+        height: 150px;
+        background: linear-gradient(135deg, #6366f1, #8b5cf6);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        position: relative;
+    }
+
+    .bookmark-image img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+    }
+
+    .bookmark-image i {
+        font-size: 2rem;
+        color: rgba(255, 255, 255, 0.8);
+    }
+
+    .bookmark-type {
+        position: absolute;
+        top: 0.75rem;
+        left: 0.75rem;
+        padding: 0.25rem 0.75rem;
+        border-radius: 0.5rem;
+        font-size: 0.75rem;
+        font-weight: 500;
+        background: rgba(0, 0, 0, 0.7);
+        color: white;
+        backdrop-filter: blur(10px);
+    }
+
+    .bookmark-content {
+        padding: 1.5rem;
+    }
+
+    .bookmark-title {
+        font-size: 1.125rem;
+        font-weight: 600;
+        color: #e2e8f0;
+        margin-bottom: 0.75rem;
+        line-height: 1.4;
+    }
+
+    .bookmark-meta {
+        display: flex;
+        align-items: center;
+        gap: 1rem;
+        margin-bottom: 1rem;
+        font-size: 0.875rem;
+        color: #94a3b8;
+    }
+
+    .bookmark-instructor {
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+    }
+
+    .bookmark-date {
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+    }
+
+    .bookmark-note {
+        color: #cbd5e1;
+        font-size: 0.875rem;
+        line-height: 1.6;
+        margin-bottom: 1rem;
+        font-style: italic;
+        padding: 0.75rem;
+        background: rgba(99, 102, 241, 0.05);
+        border-radius: 0.5rem;
+        border-left: 3px solid #6366f1;
+    }
+
+    .bookmark-actions {
+        display: flex;
+        gap: 0.75rem;
+        padding-top: 1rem;
+        border-top: 1px solid rgba(99, 102, 241, 0.2);
+    }
+
+    .btn-view {
+        background: linear-gradient(135deg, #6366f1, #8b5cf6);
+        color: white;
+        border: none;
+        padding: 0.75rem 1.5rem;
+        border-radius: 0.5rem;
+        font-weight: 500;
+        text-decoration: none;
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        transition: all 0.3s ease;
+        flex: 1;
+        justify-content: center;
+    }
+
+    .btn-view:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 8px 25px rgba(99, 102, 241, 0.4);
+        color: white;
+    }
+
+    .btn-remove {
+        background: transparent;
+        border: 1px solid rgba(239, 68, 68, 0.3);
+        color: #fca5a5;
+        padding: 0.75rem;
+        border-radius: 0.5rem;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+
+    .btn-remove:hover {
+        background: rgba(239, 68, 68, 0.1);
+        border-color: #ef4444;
+        color: #ef4444;
+    }
+
+    .empty-state {
+        text-align: center;
+        padding: 4rem 2rem;
+        color: #94a3b8;
+    }
+
+    .empty-state i {
+        font-size: 4rem;
+        margin-bottom: 1rem;
+        opacity: 0.5;
+    }
+
+    .empty-state h3 {
+        color: #e2e8f0;
+        margin-bottom: 1rem;
+    }
+
+    .empty-state p {
+        margin-bottom: 2rem;
+    }
+
+    .btn-browse {
+        background: linear-gradient(135deg, #6366f1, #8b5cf6);
+        color: white;
+        border: none;
+        padding: 0.75rem 1.5rem;
+        border-radius: 0.75rem;
+        font-weight: 500;
+        text-decoration: none;
+        display: inline-flex;
+        align-items: center;
+        gap: 0.5rem;
+        transition: all 0.3s ease;
+    }
+
+    .btn-browse:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 8px 25px rgba(99, 102, 241, 0.4);
+        color: white;
+    }
+
+    @media (max-width: 768px) {
+        .bookmarks-container {
+            padding: 1rem;
+        }
+        
+        .bookmarks-grid {
+            grid-template-columns: 1fr;
+        }
+        
+        .bookmark-actions {
+            flex-direction: column;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="bookmarks-container">
+    <!-- Page Header -->
+    <div class="page-header">
+        <h1 class="page-title">My Bookmarks</h1>
+        <p style="color: #94a3b8; font-size: 1.125rem;">
+            Quick access to your saved courses and lessons
+        </p>
+    </div>
+
+    <!-- Bookmarks Grid -->
+    {% if bookmarks %}
+    <div class="bookmarks-grid">
+        {% for bookmark in bookmarks %}
+        <div class="bookmark-card">
+            <!-- Bookmark Image -->
+            <div class="bookmark-image">
+                {% if bookmark.course %}
+                    <div class="bookmark-type">Course</div>
+                    {% if bookmark.course.thumbnail %}
+                    <img src="{{ bookmark.course.thumbnail.url }}" alt="{{ bookmark.course.title }}">
+                    {% else %}
+                    <i class="fas fa-book"></i>
+                    {% endif %}
+                {% elif bookmark.lesson %}
+                    <div class="bookmark-type">Lesson</div>
+                    {% if bookmark.lesson.module.course.thumbnail %}
+                    <img src="{{ bookmark.lesson.module.course.thumbnail.url }}" alt="{{ bookmark.lesson.title }}">
+                    {% else %}
+                    <i class="fas fa-play-circle"></i>
+                    {% endif %}
+                {% endif %}
+            </div>
+            
+            <!-- Bookmark Content -->
+            <div class="bookmark-content">
+                <h3 class="bookmark-title">
+                    {% if bookmark.course %}
+                        {{ bookmark.course.title }}
+                    {% elif bookmark.lesson %}
+                        {{ bookmark.lesson.title }}
+                    {% endif %}
+                </h3>
+                
+                <div class="bookmark-meta">
+                    {% if bookmark.course %}
+                    <div class="bookmark-instructor">
+                        <i class="fas fa-user"></i>
+                        {{ bookmark.course.instructor.first_name }} {{ bookmark.course.instructor.last_name }}
+                    </div>
+                    {% elif bookmark.lesson %}
+                    <div class="bookmark-instructor">
+                        <i class="fas fa-book"></i>
+                        {{ bookmark.lesson.module.course.title }}
+                    </div>
+                    {% endif %}
+                    
+                    <div class="bookmark-date">
+                        <i class="fas fa-bookmark"></i>
+                        {{ bookmark.created_at|date:"M d, Y" }}
+                    </div>
+                </div>
+                
+                {% if bookmark.note %}
+                <div class="bookmark-note">
+                    <i class="fas fa-quote-left me-2"></i>
+                    {{ bookmark.note }}
+                </div>
+                {% endif %}
+                
+                <!-- Bookmark Actions -->
+                <div class="bookmark-actions">
+                    {% if bookmark.course %}
+                    <a href="{% url 'course_detail' bookmark.course.slug %}" class="btn-view">
+                        <i class="fas fa-eye"></i>
+                        View Course
+                    </a>
+                    {% elif bookmark.lesson %}
+                    <a href="{% url 'lesson_detail' bookmark.lesson.module.course.slug bookmark.lesson.slug %}" class="btn-view">
+                        <i class="fas fa-play"></i>
+                        View Lesson
+                    </a>
+                    {% endif %}
+                    
+                    <form method="post" action="{% url 'remove_bookmark' bookmark.id %}" style="display: inline;">
+                        {% csrf_token %}
+                        <button type="submit" class="btn-remove" title="Remove bookmark" 
+                                onclick="return confirm('Are you sure you want to remove this bookmark?')">
+                            <i class="fas fa-trash"></i>
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+
+    {% else %}
+    <!-- Empty State -->
+    <div class="empty-state">
+        <i class="fas fa-bookmark"></i>
+        <h3>No bookmarks yet</h3>
+        <p>Save your favorite courses and lessons for quick access later.</p>
+        <a href="{% url 'course_list' %}" class="btn-browse">
+            <i class="fas fa-search"></i>
+            Browse Courses
+        </a>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    // Add confirmation for bookmark removal
+    document.querySelectorAll('.btn-remove').forEach(btn => {
+        btn.addEventListener('click', function(e) {
+            if (!confirm('Are you sure you want to remove this bookmark?')) {
+                e.preventDefault();
+            }
+        });
+    });
+
+    // Add loading state to view buttons
+    document.querySelectorAll('.btn-view').forEach(btn => {
+        btn.addEventListener('click', function() {
+            const icon = this.querySelector('i');
+            const originalClass = icon.className;
+            icon.className = 'fas fa-spinner fa-spin';
+            
+            // Reset after 2 seconds as fallback
+            setTimeout(() => {
+                icon.className = originalClass;
+            }, 2000);
+        });
+    });
+</script>
+{% endblock %}

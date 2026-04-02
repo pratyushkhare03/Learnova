@@ -1,0 +1,506 @@
+{% extends 'base.html' %}
+
+{% block title %}My Bookmarks - Learnova{% endblock %}
+
+{% block extra_css %}
+<style>
+    .bookmarks-container {
+        padding: 2rem 1.5rem;
+        max-width: 1200px;
+        margin: 0 auto;
+        position: relative;
+        z-index: 1;
+    }
+
+    .page-header {
+        text-align: center;
+        margin-bottom: 3rem;
+    }
+
+    .page-title {
+        font-size: 2.5rem;
+        font-weight: 700;
+        background: linear-gradient(135deg, #6366f1, #8b5cf6);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        background-clip: text;
+        margin-bottom: 1rem;
+    }
+
+    .page-subtitle {
+        color: #94a3b8;
+        font-size: 1.125rem;
+        margin-bottom: 2rem;
+    }
+
+    .bookmarks-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(350px, 1fr));
+        gap: 2rem;
+        margin-bottom: 3rem;
+    }
+
+    .bookmark-card {
+        background: rgba(15, 23, 42, 0.8);
+        backdrop-filter: blur(16px);
+        border: 1px solid rgba(99, 102, 241, 0.2);
+        border-radius: 1rem;
+        overflow: hidden;
+        transition: all 0.3s ease;
+        position: relative;
+    }
+
+    .bookmark-card:hover {
+        transform: translateY(-8px);
+        box-shadow: 0 20px 40px rgba(99, 102, 241, 0.3);
+        border-color: rgba(99, 102, 241, 0.4);
+    }
+
+    .bookmark-header {
+        padding: 1.5rem;
+        border-bottom: 1px solid rgba(99, 102, 241, 0.2);
+        background: rgba(99, 102, 241, 0.05);
+        position: relative;
+    }
+
+    .bookmark-date {
+        position: absolute;
+        top: 1rem;
+        right: 1rem;
+        background: rgba(99, 102, 241, 0.2);
+        color: #a5b4fc;
+        padding: 0.25rem 0.75rem;
+        border-radius: 0.5rem;
+        font-size: 0.75rem;
+        border: 1px solid rgba(99, 102, 241, 0.3);
+    }
+
+    .resource-type {
+        display: inline-block;
+        padding: 0.25rem 0.75rem;
+        border-radius: 0.5rem;
+        font-size: 0.75rem;
+        font-weight: 500;
+        margin-bottom: 0.75rem;
+    }
+
+    .type-notes { background: rgba(34, 197, 94, 0.2); color: #86efac; border: 1px solid rgba(34, 197, 94, 0.3); }
+    .type-assignment { background: rgba(245, 158, 11, 0.2); color: #fcd34d; border: 1px solid rgba(245, 158, 11, 0.3); }
+    .type-question_paper { background: rgba(239, 68, 68, 0.2); color: #fca5a5; border: 1px solid rgba(239, 68, 68, 0.3); }
+    .type-solution { background: rgba(99, 102, 241, 0.2); color: #a5b4fc; border: 1px solid rgba(99, 102, 241, 0.3); }
+    .type-presentation { background: rgba(139, 92, 246, 0.2); color: #c4b5fd; border: 1px solid rgba(139, 92, 246, 0.3); }
+    .type-book { background: rgba(6, 182, 212, 0.2); color: #67e8f9; border: 1px solid rgba(6, 182, 212, 0.3); }
+    .type-other { background: rgba(107, 114, 128, 0.2); color: #d1d5db; border: 1px solid rgba(107, 114, 128, 0.3); }
+
+    .resource-title {
+        font-size: 1.125rem;
+        font-weight: 600;
+        color: #e2e8f0;
+        margin-bottom: 0.5rem;
+        line-height: 1.4;
+        padding-right: 4rem;
+    }
+
+    .resource-subject {
+        color: #6366f1;
+        font-size: 0.875rem;
+        font-weight: 500;
+    }
+
+    .bookmark-content {
+        padding: 1.5rem;
+    }
+
+    .resource-description {
+        color: #cbd5e1;
+        font-size: 0.875rem;
+        line-height: 1.6;
+        margin-bottom: 1rem;
+    }
+
+    .resource-meta {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 1rem;
+        margin-bottom: 1.5rem;
+        font-size: 0.875rem;
+        color: #94a3b8;
+    }
+
+    .meta-item {
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+    }
+
+    .resource-stats {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 1.5rem;
+        font-size: 0.875rem;
+        color: #94a3b8;
+    }
+
+    .stats-group {
+        display: flex;
+        gap: 1rem;
+    }
+
+    .rating-stars {
+        color: #fcd34d;
+    }
+
+    .bookmark-actions {
+        display: flex;
+        gap: 0.75rem;
+    }
+
+    .btn-view {
+        background: linear-gradient(135deg, #6366f1, #8b5cf6);
+        color: white;
+        border: none;
+        padding: 0.75rem 1.5rem;
+        border-radius: 0.5rem;
+        font-weight: 500;
+        text-decoration: none;
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        transition: all 0.3s ease;
+        flex: 1;
+        justify-content: center;
+    }
+
+    .btn-view:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 8px 25px rgba(99, 102, 241, 0.4);
+        color: white;
+    }
+
+    .btn-remove {
+        background: transparent;
+        border: 1px solid rgba(239, 68, 68, 0.3);
+        color: #ef4444;
+        padding: 0.75rem;
+        border-radius: 0.5rem;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+
+    .btn-remove:hover {
+        background: rgba(239, 68, 68, 0.1);
+        border-color: #ef4444;
+    }
+
+    .empty-state {
+        text-align: center;
+        padding: 4rem 2rem;
+        color: #94a3b8;
+    }
+
+    .empty-state i {
+        font-size: 4rem;
+        margin-bottom: 1rem;
+        opacity: 0.5;
+    }
+
+    .pagination {
+        display: flex;
+        justify-content: center;
+        gap: 0.5rem;
+        margin-top: 2rem;
+    }
+
+    .page-link {
+        background: rgba(15, 23, 42, 0.8);
+        border: 1px solid rgba(99, 102, 241, 0.3);
+        color: #cbd5e1;
+        padding: 0.5rem 1rem;
+        border-radius: 0.5rem;
+        text-decoration: none;
+        transition: all 0.3s ease;
+    }
+
+    .page-link:hover,
+    .page-link.active {
+        background: linear-gradient(135deg, #6366f1, #8b5cf6);
+        color: white;
+        border-color: transparent;
+    }
+
+    .filter-bar {
+        background: rgba(15, 23, 42, 0.8);
+        backdrop-filter: blur(16px);
+        border: 1px solid rgba(99, 102, 241, 0.2);
+        border-radius: 1rem;
+        padding: 1.5rem;
+        margin-bottom: 2rem;
+        display: flex;
+        gap: 1rem;
+        align-items: center;
+        flex-wrap: wrap;
+    }
+
+    .filter-select {
+        padding: 0.5rem 1rem;
+        background: rgba(15, 23, 42, 0.6);
+        border: 1px solid rgba(99, 102, 241, 0.3);
+        border-radius: 0.5rem;
+        color: #e2e8f0;
+        font-size: 0.875rem;
+        cursor: pointer;
+    }
+
+    .results-count {
+        color: #e2e8f0;
+        font-weight: 600;
+        margin-left: auto;
+    }
+
+    .results-count span {
+        color: #6366f1;
+        font-weight: 700;
+    }
+
+    @media (max-width: 768px) {
+        .bookmarks-container {
+            padding: 1rem;
+        }
+        
+        .bookmarks-grid {
+            grid-template-columns: 1fr;
+        }
+        
+        .filter-bar {
+            flex-direction: column;
+            align-items: stretch;
+        }
+        
+        .results-count {
+            margin-left: 0;
+            text-align: center;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="bookmarks-container">
+    <!-- Page Header -->
+    <div class="page-header">
+        <h1 class="page-title">My Bookmarks</h1>
+        <p class="page-subtitle">Your saved academic resources for quick access</p>
+    </div>
+
+    <!-- Filter Bar -->
+    <div class="filter-bar">
+        <select class="filter-select" onchange="filterBookmarks(this.value)">
+            <option value="">All Types</option>
+            <option value="notes">Notes</option>
+            <option value="assignment">Assignments</option>
+            <option value="question_paper">Question Papers</option>
+            <option value="solution">Solutions</option>
+            <option value="presentation">Presentations</option>
+            <option value="book">Books</option>
+            <option value="other">Other</option>
+        </select>
+
+        <select class="filter-select" onchange="sortBookmarks(this.value)">
+            <option value="-created_at">Recently Bookmarked</option>
+            <option value="resource__title">Title A-Z</option>
+            <option value="resource__subject__name">Subject</option>
+            <option value="resource__upload_date">Upload Date</option>
+        </select>
+
+        <div class="results-count">
+            Bookmarks - <span>{{ page_obj.paginator.count }}</span> saved
+        </div>
+    </div>
+
+    <!-- Bookmarks Grid -->
+    {% if page_obj %}
+    <div class="bookmarks-grid">
+        {% for bookmark in page_obj %}
+        <div class="bookmark-card">
+            <!-- Bookmark Header -->
+            <div class="bookmark-header">
+                <div class="bookmark-date">
+                    <i class="fas fa-bookmark"></i>
+                    {{ bookmark.created_at|date:"M d" }}
+                </div>
+                
+                <span class="resource-type type-{{ bookmark.resource.resource_type }}">
+                    {{ bookmark.resource.get_resource_type_display }}
+                </span>
+                <h3 class="resource-title">{{ bookmark.resource.title }}</h3>
+                <p class="resource-subject">{{ bookmark.resource.subject.code }} - {{ bookmark.resource.subject.name }}</p>
+            </div>
+            
+            <!-- Bookmark Content -->
+            <div class="bookmark-content">
+                {% if bookmark.resource.description %}
+                <p class="resource-description">{{ bookmark.resource.description|truncatewords:20 }}</p>
+                {% endif %}
+                
+                <!-- Resource Meta -->
+                <div class="resource-meta">
+                    <div class="meta-item">
+                        <i class="fas fa-user"></i>
+                        {{ bookmark.resource.uploader.first_name }} {{ bookmark.resource.uploader.last_name }}
+                    </div>
+                    <div class="meta-item">
+                        <i class="fas fa-calendar"></i>
+                        {{ bookmark.resource.upload_date|date:"M d, Y" }}
+                    </div>
+                    <div class="meta-item">
+                        <i class="fas fa-file"></i>
+                        {{ bookmark.resource.file_extension }} ({{ bookmark.resource.file_size_mb }} MB)
+                    </div>
+                    {% if bookmark.resource.module %}
+                    <div class="meta-item">
+                        <i class="fas fa-folder"></i>
+                        {{ bookmark.resource.module.name }}
+                    </div>
+                    {% endif %}
+                </div>
+                
+                <!-- Resource Stats -->
+                <div class="resource-stats">
+                    <div class="stats-group">
+                        <span><i class="fas fa-download"></i> {{ bookmark.resource.download_count }}</span>
+                        <span><i class="fas fa-eye"></i> {{ bookmark.resource.view_count }}</span>
+                    </div>
+                    <div class="rating-stars">
+                        {% for i in "12345" %}
+                        <i class="fas fa-star"></i>
+                        {% endfor %}
+                    </div>
+                </div>
+                
+                <!-- Bookmark Actions -->
+                <div class="bookmark-actions">
+                    <a href="{% url 'resource_detail' bookmark.resource.slug %}" class="btn-view">
+                        <i class="fas fa-eye"></i>View Resource
+                    </a>
+                    <button class="btn-remove" onclick="removeBookmark('{{ bookmark.resource.slug }}')" title="Remove Bookmark">
+                        <i class="fas fa-trash"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+
+    <!-- Pagination -->
+    {% if page_obj.has_other_pages %}
+    <div class="pagination">
+        {% if page_obj.has_previous %}
+        <a href="?page={{ page_obj.previous_page_number }}" class="page-link">
+            <i class="fas fa-chevron-left"></i>
+        </a>
+        {% endif %}
+
+        {% for num in page_obj.paginator.page_range %}
+        {% if page_obj.number == num %}
+        <span class="page-link active">{{ num }}</span>
+        {% elif num > page_obj.number|add:'-3' and num < page_obj.number|add:'3' %}
+        <a href="?page={{ num }}" class="page-link">{{ num }}</a>
+        {% endif %}
+        {% endfor %}
+
+        {% if page_obj.has_next %}
+        <a href="?page={{ page_obj.next_page_number }}" class="page-link">
+            <i class="fas fa-chevron-right"></i>
+        </a>
+        {% endif %}
+    </div>
+    {% endif %}
+
+    {% else %}
+    <!-- Empty State -->
+    <div class="empty-state">
+        <i class="fas fa-bookmark"></i>
+        <h3 style="color: #e2e8f0; margin-bottom: 1rem;">No bookmarks yet</h3>
+        <p>Start bookmarking resources you find useful for quick access later.</p>
+        <a href="{% url 'resources_home' %}" class="btn-view" style="width: auto; margin-top: 1rem;">
+            <i class="fas fa-search"></i>Browse Resources
+        </a>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    function removeBookmark(slug) {
+        if (confirm('Remove this resource from your bookmarks?')) {
+            fetch(`/bookmark/${slug}/`, {
+                method: 'POST',
+                headers: {
+                    'X-CSRFToken': document.querySelector('[name=csrfmiddlewaretoken]').value,
+                    'Content-Type': 'application/json',
+                },
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    showToast(data.message, 'success');
+                    setTimeout(() => location.reload(), 1000);
+                } else {
+                    showToast('Error removing bookmark', 'error');
+                }
+            })
+            .catch(error => {
+                console.error('Error:', error);
+                showToast('Error removing bookmark', 'error');
+            });
+        }
+    }
+
+    function filterBookmarks(type) {
+        const url = new URL(window.location);
+        if (type) {
+            url.searchParams.set('type', type);
+        } else {
+            url.searchParams.delete('type');
+        }
+        window.location.href = url.toString();
+    }
+
+    function sortBookmarks(sort) {
+        const url = new URL(window.location);
+        url.searchParams.set('sort', sort);
+        window.location.href = url.toString();
+    }
+
+    // Toast notification
+    function showToast(message, type = 'info') {
+        const toast = document.createElement('div');
+        const bgColor = type === 'error' ? 'rgba(239, 68, 68, 0.9)' : 
+                       type === 'success' ? 'rgba(34, 197, 94, 0.9)' : 
+                       'rgba(99, 102, 241, 0.9)';
+        
+        toast.style.cssText = `
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            background: ${bgColor};
+            color: white;
+            padding: 1rem 1.5rem;
+            border-radius: 0.5rem;
+            z-index: 10000;
+            backdrop-filter: blur(10px);
+        `;
+        toast.textContent = message;
+        document.body.appendChild(toast);
+        
+        setTimeout(() => {
+            toast.remove();
+        }, 3000);
+    }
+</script>
+{% endblock %}

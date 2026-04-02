@@ -1,0 +1,371 @@
+{% extends 'base.html' %}
+
+{% block title %}Courses - Learnova{% endblock %}
+
+{% block extra_css %}
+<style>
+    .course-filters {
+        background: rgba(15, 23, 42, 0.8);
+        backdrop-filter: blur(16px);
+        border: 1px solid rgba(99, 102, 241, 0.2);
+        border-radius: 1rem;
+        padding: 1.5rem;
+        margin-bottom: 2rem;
+    }
+
+    .course-card {
+        background: rgba(15, 23, 42, 0.8);
+        backdrop-filter: blur(16px);
+        border: 1px solid rgba(99, 102, 241, 0.2);
+        border-radius: 1rem;
+        overflow: hidden;
+        transition: all 0.3s ease;
+        height: 100%;
+    }
+
+    .course-card:hover {
+        transform: translateY(-8px);
+        box-shadow: 0 20px 40px rgba(99, 102, 241, 0.3);
+        border-color: rgba(99, 102, 241, 0.4);
+    }
+
+    .course-image {
+        height: 200px;
+        background: linear-gradient(135deg, #6366f1, #8b5cf6);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        position: relative;
+        overflow: hidden;
+    }
+
+    .course-image img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+    }
+
+    .course-image i {
+        font-size: 3rem;
+        color: rgba(255, 255, 255, 0.8);
+    }
+
+    .course-content {
+        padding: 1.5rem;
+    }
+
+    .course-title {
+        font-size: 1.25rem;
+        font-weight: 600;
+        color: #e2e8f0;
+        margin-bottom: 0.75rem;
+        line-height: 1.4;
+    }
+
+    .course-instructor {
+        color: #94a3b8;
+        font-size: 0.875rem;
+        margin-bottom: 0.75rem;
+    }
+
+    .course-description {
+        color: #cbd5e1;
+        font-size: 0.875rem;
+        line-height: 1.6;
+        margin-bottom: 1rem;
+    }
+
+    .course-meta {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 1rem;
+    }
+
+    .difficulty-badge {
+        padding: 0.25rem 0.75rem;
+        border-radius: 0.5rem;
+        font-size: 0.75rem;
+        font-weight: 500;
+    }
+
+    .difficulty-beginner {
+        background: rgba(34, 197, 94, 0.2);
+        color: #86efac;
+        border: 1px solid rgba(34, 197, 94, 0.3);
+    }
+
+    .difficulty-intermediate {
+        background: rgba(245, 158, 11, 0.2);
+        color: #fcd34d;
+        border: 1px solid rgba(245, 158, 11, 0.3);
+    }
+
+    .difficulty-advanced {
+        background: rgba(239, 68, 68, 0.2);
+        color: #fca5a5;
+        border: 1px solid rgba(239, 68, 68, 0.3);
+    }
+
+    .course-price {
+        font-size: 1.25rem;
+        font-weight: 600;
+        background: linear-gradient(135deg, #6366f1, #8b5cf6);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        background-clip: text;
+    }
+
+    .course-price.free {
+        color: #86efac;
+    }
+
+    .btn-course {
+        background: linear-gradient(135deg, #6366f1, #8b5cf6);
+        color: white;
+        border: none;
+        padding: 0.75rem 1.5rem;
+        border-radius: 0.75rem;
+        font-weight: 500;
+        text-decoration: none;
+        display: inline-block;
+        transition: all 0.3s ease;
+        width: 100%;
+        text-align: center;
+    }
+
+    .btn-course:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 8px 25px rgba(99, 102, 241, 0.4);
+        color: white;
+    }
+
+    .filter-btn {
+        background: rgba(99, 102, 241, 0.1);
+        border: 1px solid rgba(99, 102, 241, 0.3);
+        color: #cbd5e1;
+        padding: 0.5rem 1rem;
+        border-radius: 0.5rem;
+        text-decoration: none;
+        transition: all 0.3s ease;
+        font-size: 0.875rem;
+    }
+
+    .filter-btn:hover,
+    .filter-btn.active {
+        background: linear-gradient(135deg, #6366f1, #8b5cf6);
+        color: white;
+        border-color: transparent;
+    }
+
+    .search-box {
+        background: rgba(15, 23, 42, 0.6);
+        border: 1px solid rgba(99, 102, 241, 0.3);
+        border-radius: 0.75rem;
+        padding: 0.75rem 1rem;
+        color: #e2e8f0;
+        width: 100%;
+    }
+
+    .search-box:focus {
+        outline: none;
+        border-color: #6366f1;
+        box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.1);
+    }
+
+    .pagination {
+        display: flex;
+        justify-content: center;
+        gap: 0.5rem;
+        margin-top: 2rem;
+    }
+
+    .page-link {
+        background: rgba(15, 23, 42, 0.8);
+        border: 1px solid rgba(99, 102, 241, 0.3);
+        color: #cbd5e1;
+        padding: 0.5rem 1rem;
+        border-radius: 0.5rem;
+        text-decoration: none;
+        transition: all 0.3s ease;
+    }
+
+    .page-link:hover,
+    .page-link.active {
+        background: linear-gradient(135deg, #6366f1, #8b5cf6);
+        color: white;
+        border-color: transparent;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container" style="padding: 2rem 1.5rem;">
+    <!-- Page Header -->
+    <div style="text-align: center; margin-bottom: 3rem;">
+        <h1 style="font-size: 2.5rem; font-weight: 700; background: linear-gradient(135deg, #6366f1, #8b5cf6); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; margin-bottom: 1rem;">
+            Explore Courses
+        </h1>
+        <p style="color: #94a3b8; font-size: 1.125rem; max-width: 600px; margin: 0 auto;">
+            Discover thousands of courses from expert instructors and advance your skills
+        </p>
+    </div>
+
+    <!-- Filters -->
+    <div class="course-filters">
+        <form method="get" style="display: grid; grid-template-columns: 1fr auto auto auto; gap: 1rem; align-items: end;">
+            <!-- Search -->
+            <div>
+                <label style="display: block; margin-bottom: 0.5rem; color: #e2e8f0; font-weight: 500;">Search Courses</label>
+                <input type="text" name="search" class="search-box" placeholder="Search by title, instructor, or topic..." value="{{ current_search }}">
+            </div>
+
+            <!-- Category Filter -->
+            <div>
+                <label style="display: block; margin-bottom: 0.5rem; color: #e2e8f0; font-weight: 500;">Category</label>
+                <select name="category" class="search-box" style="width: 200px;">
+                    <option value="">All Categories</option>
+                    {% for category in categories %}
+                    <option value="{{ category.id }}" {% if current_category == category.id|stringformat:"s" %}selected{% endif %}>
+                        {{ category.name }}
+                    </option>
+                    {% endfor %}
+                </select>
+            </div>
+
+            <!-- Difficulty Filter -->
+            <div>
+                <label style="display: block; margin-bottom: 0.5rem; color: #e2e8f0; font-weight: 500;">Difficulty</label>
+                <select name="difficulty" class="search-box" style="width: 150px;">
+                    <option value="">All Levels</option>
+                    <option value="beginner" {% if current_difficulty == 'beginner' %}selected{% endif %}>Beginner</option>
+                    <option value="intermediate" {% if current_difficulty == 'intermediate' %}selected{% endif %}>Intermediate</option>
+                    <option value="advanced" {% if current_difficulty == 'advanced' %}selected{% endif %}>Advanced</option>
+                </select>
+            </div>
+
+            <!-- Sort -->
+            <div>
+                <label style="display: block; margin-bottom: 0.5rem; color: #e2e8f0; font-weight: 500;">Sort By</label>
+                <select name="sort" class="search-box" style="width: 150px;">
+                    <option value="created_at" {% if current_sort == 'created_at' %}selected{% endif %}>Newest</option>
+                    <option value="price_low" {% if current_sort == 'price_low' %}selected{% endif %}>Price: Low to High</option>
+                    <option value="price_high" {% if current_sort == 'price_high' %}selected{% endif %}>Price: High to Low</option>
+                    <option value="rating" {% if current_sort == 'rating' %}selected{% endif %}>Highest Rated</option>
+                </select>
+            </div>
+
+            <button type="submit" class="btn-course" style="width: auto; padding: 0.75rem 1.5rem;">
+                <i class="fas fa-search me-1"></i>Filter
+            </button>
+        </form>
+    </div>
+
+    <!-- Course Grid -->
+    {% if page_obj %}
+    <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(350px, 1fr)); gap: 2rem; margin-bottom: 3rem;">
+        {% for course in page_obj %}
+        <div class="course-card">
+            <div class="course-image">
+                {% if course.thumbnail %}
+                <img src="{{ course.thumbnail.url }}" alt="{{ course.title }}">
+                {% else %}
+                <i class="fas fa-book"></i>
+                {% endif %}
+            </div>
+            
+            <div class="course-content">
+                <h3 class="course-title">{{ course.title }}</h3>
+                <p class="course-instructor">
+                    <i class="fas fa-user me-1"></i>
+                    {{ course.instructor.first_name }} {{ course.instructor.last_name }}
+                </p>
+                <p class="course-description">{{ course.short_description }}</p>
+                
+                <div class="course-meta">
+                    <span class="difficulty-badge difficulty-{{ course.difficulty_level }}">
+                        {{ course.get_difficulty_level_display }}
+                    </span>
+                    <div class="course-price {% if course.is_free %}free{% endif %}">
+                        {% if course.is_free %}
+                            Free
+                        {% else %}
+                            ${{ course.price }}
+                        {% endif %}
+                    </div>
+                </div>
+                
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem;">
+                    <div style="display: flex; align-items: center; gap: 1rem; font-size: 0.875rem; color: #94a3b8;">
+                        <span><i class="fas fa-clock me-1"></i>{{ course.duration_hours }}h</span>
+                        <span><i class="fas fa-users me-1"></i>{{ course.total_students }}</span>
+                        {% if course.average_rating > 0 %}
+                        <span><i class="fas fa-star me-1" style="color: #fcd34d;"></i>{{ course.average_rating|floatformat:1 }}</span>
+                        {% endif %}
+                    </div>
+                </div>
+                
+                <a href="{% url 'course_detail' course.slug %}" class="btn-course">
+                    View Course <i class="fas fa-arrow-right ms-1"></i>
+                </a>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+
+    <!-- Pagination -->
+    {% if page_obj.has_other_pages %}
+    <div class="pagination">
+        {% if page_obj.has_previous %}
+        <a href="?page={{ page_obj.previous_page_number }}&search={{ current_search }}&category={{ current_category }}&difficulty={{ current_difficulty }}&sort={{ current_sort }}" class="page-link">
+            <i class="fas fa-chevron-left"></i>
+        </a>
+        {% endif %}
+
+        {% for num in page_obj.paginator.page_range %}
+        {% if page_obj.number == num %}
+        <span class="page-link active">{{ num }}</span>
+        {% elif num > page_obj.number|add:'-3' and num < page_obj.number|add:'3' %}
+        <a href="?page={{ num }}&search={{ current_search }}&category={{ current_category }}&difficulty={{ current_difficulty }}&sort={{ current_sort }}" class="page-link">{{ num }}</a>
+        {% endif %}
+        {% endfor %}
+
+        {% if page_obj.has_next %}
+        <a href="?page={{ page_obj.next_page_number }}&search={{ current_search }}&category={{ current_category }}&difficulty={{ current_difficulty }}&sort={{ current_sort }}" class="page-link">
+            <i class="fas fa-chevron-right"></i>
+        </a>
+        {% endif %}
+    </div>
+    {% endif %}
+
+    {% else %}
+    <!-- No Courses Found -->
+    <div style="text-align: center; padding: 4rem 2rem;">
+        <i class="fas fa-search" style="font-size: 4rem; color: #6366f1; margin-bottom: 1rem; opacity: 0.5;"></i>
+        <h3 style="color: #e2e8f0; margin-bottom: 1rem;">No courses found</h3>
+        <p style="color: #94a3b8; margin-bottom: 2rem;">Try adjusting your search criteria or browse all courses.</p>
+        <a href="{% url 'course_list' %}" class="btn-course" style="width: auto;">
+            <i class="fas fa-refresh me-1"></i>Clear Filters
+        </a>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    // Auto-submit form on select change
+    document.querySelectorAll('select').forEach(select => {
+        select.addEventListener('change', function() {
+            this.form.submit();
+        });
+    });
+
+    // Add loading state to filter button
+    document.querySelector('form').addEventListener('submit', function() {
+        const btn = this.querySelector('button[type="submit"]');
+        btn.innerHTML = '<i class="fas fa-spinner fa-spin me-1"></i>Filtering...';
+        btn.disabled = true;
+    });
+</script>
+{% endblock %}

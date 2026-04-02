@@ -1,0 +1,514 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ course.title }} - Learnova{% endblock %}
+
+{% block extra_css %}
+<style>
+    .course-hero {
+        background: linear-gradient(135deg, rgba(15, 23, 42, 0.9), rgba(30, 27, 75, 0.9));
+        backdrop-filter: blur(16px);
+        border-radius: 1rem;
+        padding: 2rem;
+        margin-bottom: 2rem;
+        border: 1px solid rgba(99, 102, 241, 0.2);
+    }
+
+    .course-content-grid {
+        display: grid;
+        grid-template-columns: 2fr 1fr;
+        gap: 2rem;
+    }
+
+    .course-sidebar {
+        background: rgba(15, 23, 42, 0.8);
+        backdrop-filter: blur(16px);
+        border: 1px solid rgba(99, 102, 241, 0.2);
+        border-radius: 1rem;
+        padding: 1.5rem;
+        height: fit-content;
+        position: sticky;
+        top: 100px;
+    }
+
+    .course-modules {
+        background: rgba(15, 23, 42, 0.8);
+        backdrop-filter: blur(16px);
+        border: 1px solid rgba(99, 102, 241, 0.2);
+        border-radius: 1rem;
+        padding: 1.5rem;
+        margin-bottom: 2rem;
+    }
+
+    .module-item {
+        border: 1px solid rgba(99, 102, 241, 0.2);
+        border-radius: 0.75rem;
+        margin-bottom: 1rem;
+        overflow: hidden;
+    }
+
+    .module-header {
+        background: rgba(99, 102, 241, 0.1);
+        padding: 1rem 1.5rem;
+        cursor: pointer;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        transition: all 0.3s ease;
+    }
+
+    .module-header:hover {
+        background: rgba(99, 102, 241, 0.2);
+    }
+
+    .module-content {
+        padding: 0;
+        max-height: 0;
+        overflow: hidden;
+        transition: max-height 0.3s ease;
+    }
+
+    .module-content.expanded {
+        max-height: 500px;
+    }
+
+    .lesson-item {
+        padding: 0.75rem 1.5rem;
+        border-bottom: 1px solid rgba(99, 102, 241, 0.1);
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        transition: all 0.3s ease;
+    }
+
+    .lesson-item:hover {
+        background: rgba(99, 102, 241, 0.05);
+    }
+
+    .lesson-item:last-child {
+        border-bottom: none;
+    }
+
+    .lesson-icon {
+        width: 20px;
+        text-align: center;
+        margin-right: 0.75rem;
+        color: #6366f1;
+    }
+
+    .btn-enroll {
+        background: linear-gradient(135deg, #6366f1, #8b5cf6);
+        color: white;
+        border: none;
+        padding: 1rem 2rem;
+        border-radius: 0.75rem;
+        font-weight: 600;
+        font-size: 1.125rem;
+        text-decoration: none;
+        display: block;
+        text-align: center;
+        transition: all 0.3s ease;
+        margin-bottom: 1rem;
+    }
+
+    .btn-enroll:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 8px 25px rgba(99, 102, 241, 0.4);
+        color: white;
+    }
+
+    .btn-enrolled {
+        background: rgba(34, 197, 94, 0.2);
+        color: #86efac;
+        border: 1px solid rgba(34, 197, 94, 0.3);
+    }
+
+    .course-stats {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+        gap: 1rem;
+        margin: 1.5rem 0;
+    }
+
+    .stat-item {
+        text-align: center;
+        padding: 1rem;
+        background: rgba(99, 102, 241, 0.1);
+        border-radius: 0.75rem;
+        border: 1px solid rgba(99, 102, 241, 0.2);
+    }
+
+    .stat-value {
+        font-size: 1.5rem;
+        font-weight: 700;
+        color: #e2e8f0;
+        display: block;
+    }
+
+    .stat-label {
+        font-size: 0.875rem;
+        color: #94a3b8;
+        margin-top: 0.25rem;
+    }
+
+    .instructor-card {
+        display: flex;
+        align-items: center;
+        gap: 1rem;
+        padding: 1rem;
+        background: rgba(99, 102, 241, 0.1);
+        border-radius: 0.75rem;
+        border: 1px solid rgba(99, 102, 241, 0.2);
+        margin: 1.5rem 0;
+    }
+
+    .instructor-avatar {
+        width: 60px;
+        height: 60px;
+        border-radius: 50%;
+        background: linear-gradient(135deg, #6366f1, #8b5cf6);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: white;
+        font-size: 1.5rem;
+        font-weight: 600;
+    }
+
+    .reviews-section {
+        background: rgba(15, 23, 42, 0.8);
+        backdrop-filter: blur(16px);
+        border: 1px solid rgba(99, 102, 241, 0.2);
+        border-radius: 1rem;
+        padding: 1.5rem;
+        margin-bottom: 2rem;
+    }
+
+    .review-item {
+        padding: 1rem;
+        border-bottom: 1px solid rgba(99, 102, 241, 0.1);
+        margin-bottom: 1rem;
+    }
+
+    .review-item:last-child {
+        border-bottom: none;
+        margin-bottom: 0;
+    }
+
+    .review-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 0.5rem;
+    }
+
+    .review-rating {
+        color: #fcd34d;
+    }
+
+    .difficulty-badge {
+        padding: 0.25rem 0.75rem;
+        border-radius: 0.5rem;
+        font-size: 0.75rem;
+        font-weight: 500;
+    }
+
+    .difficulty-beginner {
+        background: rgba(34, 197, 94, 0.2);
+        color: #86efac;
+        border: 1px solid rgba(34, 197, 94, 0.3);
+    }
+
+    .difficulty-intermediate {
+        background: rgba(245, 158, 11, 0.2);
+        color: #fcd34d;
+        border: 1px solid rgba(245, 158, 11, 0.3);
+    }
+
+    .difficulty-advanced {
+        background: rgba(239, 68, 68, 0.2);
+        color: #fca5a5;
+        border: 1px solid rgba(239, 68, 68, 0.3);
+    }
+
+    @media (max-width: 768px) {
+        .course-content-grid {
+            grid-template-columns: 1fr;
+        }
+        
+        .course-sidebar {
+            position: static;
+            order: -1;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container" style="padding: 2rem 1.5rem;">
+    <!-- Course Hero Section -->
+    <div class="course-hero">
+        <div style="display: grid; grid-template-columns: 1fr auto; gap: 2rem; align-items: start;">
+            <div>
+                <div style="margin-bottom: 1rem;">
+                    <span class="difficulty-badge difficulty-{{ course.difficulty_level }}">
+                        {{ course.get_difficulty_level_display }}
+                    </span>
+                </div>
+                
+                <h1 style="font-size: 2.5rem; font-weight: 700; color: #e2e8f0; margin-bottom: 1rem; line-height: 1.2;">
+                    {{ course.title }}
+                </h1>
+                
+                <p style="font-size: 1.125rem; color: #cbd5e1; margin-bottom: 1.5rem; line-height: 1.6;">
+                    {{ course.description }}
+                </p>
+                
+                <div class="instructor-card">
+                    <div class="instructor-avatar">
+                        {% if course.instructor.profile_picture %}
+                        <img src="{{ course.instructor.profile_picture.url }}" alt="{{ course.instructor.first_name }}" style="width: 100%; height: 100%; object-fit: cover; border-radius: 50%;">
+                        {% else %}
+                        {{ course.instructor.first_name.0 }}{{ course.instructor.last_name.0 }}
+                        {% endif %}
+                    </div>
+                    <div>
+                        <h4 style="color: #e2e8f0; margin-bottom: 0.25rem;">
+                            {{ course.instructor.first_name }} {{ course.instructor.last_name }}
+                        </h4>
+                        <p style="color: #94a3b8; margin: 0; font-size: 0.875rem;">
+                            {{ course.instructor.get_user_type_display }}
+                        </p>
+                    </div>
+                </div>
+            </div>
+            
+            {% if course.thumbnail %}
+            <div style="width: 300px; height: 200px; border-radius: 0.75rem; overflow: hidden; border: 1px solid rgba(99, 102, 241, 0.2);">
+                <img src="{{ course.thumbnail.url }}" alt="{{ course.title }}" style="width: 100%; height: 100%; object-fit: cover;">
+            </div>
+            {% endif %}
+        </div>
+    </div>
+
+    <!-- Main Content Grid -->
+    <div class="course-content-grid">
+        <!-- Left Column - Course Content -->
+        <div>
+            <!-- Course Modules -->
+            <div class="course-modules">
+                <h3 style="color: #e2e8f0; margin-bottom: 1.5rem; display: flex; align-items: center; gap: 0.5rem;">
+                    <i class="fas fa-list"></i>
+                    Course Content
+                </h3>
+                
+                {% if modules %}
+                {% for module in modules %}
+                <div class="module-item">
+                    <div class="module-header" onclick="toggleModule({{ module.id }})">
+                        <div>
+                            <h4 style="color: #e2e8f0; margin: 0; font-size: 1.125rem;">{{ module.title }}</h4>
+                            {% if module.description %}
+                            <p style="color: #94a3b8; margin: 0.25rem 0 0 0; font-size: 0.875rem;">{{ module.description }}</p>
+                            {% endif %}
+                        </div>
+                        <i class="fas fa-chevron-down" id="module-icon-{{ module.id }}" style="color: #6366f1; transition: transform 0.3s ease;"></i>
+                    </div>
+                    
+                    <div class="module-content" id="module-content-{{ module.id }}">
+                        {% for lesson in module.lessons.all %}
+                        <div class="lesson-item">
+                            <div style="display: flex; align-items: center;">
+                                <div class="lesson-icon">
+                                    {% if lesson.lesson_type == 'video' %}
+                                    <i class="fas fa-play-circle"></i>
+                                    {% elif lesson.lesson_type == 'text' %}
+                                    <i class="fas fa-file-text"></i>
+                                    {% elif lesson.lesson_type == 'quiz' %}
+                                    <i class="fas fa-question-circle"></i>
+                                    {% elif lesson.lesson_type == 'assignment' %}
+                                    <i class="fas fa-tasks"></i>
+                                    {% else %}
+                                    <i class="fas fa-download"></i>
+                                    {% endif %}
+                                </div>
+                                <div>
+                                    <h5 style="color: #e2e8f0; margin: 0; font-size: 0.9375rem;">{{ lesson.title }}</h5>
+                                    <p style="color: #94a3b8; margin: 0; font-size: 0.8125rem;">{{ lesson.get_lesson_type_display }}</p>
+                                </div>
+                            </div>
+                            
+                            <div style="display: flex; align-items: center; gap: 1rem; font-size: 0.8125rem; color: #94a3b8;">
+                                {% if lesson.duration_minutes > 0 %}
+                                <span><i class="fas fa-clock me-1"></i>{{ lesson.duration_minutes }}m</span>
+                                {% endif %}
+                                {% if lesson.is_free_preview %}
+                                <span style="color: #86efac;"><i class="fas fa-eye me-1"></i>Preview</span>
+                                {% endif %}
+                            </div>
+                        </div>
+                        {% endfor %}
+                    </div>
+                </div>
+                {% endfor %}
+                {% else %}
+                <div style="text-align: center; padding: 2rem; color: #94a3b8;">
+                    <i class="fas fa-book-open" style="font-size: 2rem; margin-bottom: 1rem; opacity: 0.5;"></i>
+                    <p>Course content will be available soon.</p>
+                </div>
+                {% endif %}
+            </div>
+
+            <!-- Reviews Section -->
+            {% if reviews %}
+            <div class="reviews-section">
+                <h3 style="color: #e2e8f0; margin-bottom: 1.5rem; display: flex; align-items: center; gap: 0.5rem;">
+                    <i class="fas fa-star"></i>
+                    Student Reviews
+                </h3>
+                
+                {% for review in reviews %}
+                <div class="review-item">
+                    <div class="review-header">
+                        <div>
+                            <h5 style="color: #e2e8f0; margin: 0;">{{ review.student.first_name }} {{ review.student.last_name }}</h5>
+                            {% if review.title %}
+                            <h6 style="color: #cbd5e1; margin: 0.25rem 0; font-weight: 500;">{{ review.title }}</h6>
+                            {% endif %}
+                        </div>
+                        <div class="review-rating">
+                            {% for i in "12345" %}
+                            {% if forloop.counter <= review.rating %}
+                            <i class="fas fa-star"></i>
+                            {% else %}
+                            <i class="far fa-star"></i>
+                            {% endif %}
+                            {% endfor %}
+                        </div>
+                    </div>
+                    <p style="color: #cbd5e1; margin: 0; line-height: 1.6;">{{ review.comment }}</p>
+                </div>
+                {% endfor %}
+            </div>
+            {% endif %}
+        </div>
+
+        <!-- Right Column - Course Sidebar -->
+        <div class="course-sidebar">
+            <!-- Price and Enroll -->
+            <div style="text-align: center; margin-bottom: 1.5rem;">
+                <div style="font-size: 2rem; font-weight: 700; margin-bottom: 1rem;">
+                    {% if course.is_free %}
+                    <span style="color: #86efac;">Free</span>
+                    {% else %}
+                    <span style="background: linear-gradient(135deg, #6366f1, #8b5cf6); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;">
+                        ${{ course.price }}
+                    </span>
+                    {% endif %}
+                </div>
+                
+                {% if is_enrolled %}
+                <a href="{% url 'my_courses' %}" class="btn-enroll btn-enrolled">
+                    <i class="fas fa-check-circle me-2"></i>Enrolled - Continue Learning
+                </a>
+                {% else %}
+                <form method="post" action="{% url 'enroll_course' course.id %}">
+                    {% csrf_token %}
+                    <button type="submit" class="btn-enroll">
+                        <i class="fas fa-play me-2"></i>Enroll Now
+                    </button>
+                </form>
+                {% endif %}
+            </div>
+
+            <!-- Course Stats -->
+            <div class="course-stats">
+                <div class="stat-item">
+                    <span class="stat-value">{{ course.duration_hours }}</span>
+                    <div class="stat-label">Hours</div>
+                </div>
+                <div class="stat-item">
+                    <span class="stat-value">{{ course.total_students }}</span>
+                    <div class="stat-label">Students</div>
+                </div>
+                {% if course.average_rating > 0 %}
+                <div class="stat-item">
+                    <span class="stat-value">{{ course.average_rating|floatformat:1 }}</span>
+                    <div class="stat-label">Rating</div>
+                </div>
+                {% endif %}
+                <div class="stat-item">
+                    <span class="stat-value">{{ modules.count }}</span>
+                    <div class="stat-label">Modules</div>
+                </div>
+            </div>
+
+            <!-- Course Features -->
+            <div style="margin-top: 1.5rem;">
+                <h4 style="color: #e2e8f0; margin-bottom: 1rem; font-size: 1.125rem;">This course includes:</h4>
+                <ul style="list-style: none; padding: 0; margin: 0;">
+                    <li style="display: flex; align-items: center; gap: 0.75rem; margin-bottom: 0.75rem; color: #cbd5e1;">
+                        <i class="fas fa-video" style="color: #6366f1; width: 16px;"></i>
+                        Video lectures
+                    </li>
+                    <li style="display: flex; align-items: center; gap: 0.75rem; margin-bottom: 0.75rem; color: #cbd5e1;">
+                        <i class="fas fa-file-download" style="color: #6366f1; width: 16px;"></i>
+                        Downloadable resources
+                    </li>
+                    <li style="display: flex; align-items: center; gap: 0.75rem; margin-bottom: 0.75rem; color: #cbd5e1;">
+                        <i class="fas fa-mobile-alt" style="color: #6366f1; width: 16px;"></i>
+                        Mobile access
+                    </li>
+                    <li style="display: flex; align-items: center; gap: 0.75rem; margin-bottom: 0.75rem; color: #cbd5e1;">
+                        <i class="fas fa-certificate" style="color: #6366f1; width: 16px;"></i>
+                        Certificate of completion
+                    </li>
+                    <li style="display: flex; align-items: center; gap: 0.75rem; margin-bottom: 0.75rem; color: #cbd5e1;">
+                        <i class="fas fa-infinity" style="color: #6366f1; width: 16px;"></i>
+                        Lifetime access
+                    </li>
+                </ul>
+            </div>
+
+            <!-- Prerequisites -->
+            {% if course.prerequisites %}
+            <div style="margin-top: 1.5rem;">
+                <h4 style="color: #e2e8f0; margin-bottom: 1rem; font-size: 1.125rem;">Prerequisites:</h4>
+                <p style="color: #cbd5e1; line-height: 1.6; margin: 0;">{{ course.prerequisites }}</p>
+            </div>
+            {% endif %}
+
+            <!-- Learning Outcomes -->
+            {% if course.learning_outcomes %}
+            <div style="margin-top: 1.5rem;">
+                <h4 style="color: #e2e8f0; margin-bottom: 1rem; font-size: 1.125rem;">What you'll learn:</h4>
+                <p style="color: #cbd5e1; line-height: 1.6; margin: 0;">{{ course.learning_outcomes }}</p>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    function toggleModule(moduleId) {
+        const content = document.getElementById(`module-content-${moduleId}`);
+        const icon = document.getElementById(`module-icon-${moduleId}`);
+        
+        if (content.classList.contains('expanded')) {
+            content.classList.remove('expanded');
+            icon.style.transform = 'rotate(0deg)';
+        } else {
+            content.classList.add('expanded');
+            icon.style.transform = 'rotate(180deg)';
+        }
+    }
+
+    // Add loading state to enroll button
+    document.querySelector('form')?.addEventListener('submit', function() {
+        const btn = this.querySelector('button[type="submit"]');
+        btn.innerHTML = '<i class="fas fa-spinner fa-spin me-2"></i>Enrolling...';
+        btn.disabled = true;
+    });
+</script>
+{% endblock %}

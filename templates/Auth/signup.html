@@ -1,0 +1,377 @@
+{% extends 'base.html' %}
+
+{% block title %}Sign Up - Learnova{% endblock %}
+
+{% block extra_css %}
+<style>
+    .auth-container {
+        min-height: calc(100vh - 200px);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 2rem 0;
+    }
+
+    .auth-card {
+        background: rgba(31, 41, 55, 0.8);
+        backdrop-filter: blur(20px);
+        border: 1px solid rgba(168, 85, 247, 0.2);
+        border-radius: 1.5rem;
+        padding: 3rem;
+        box-shadow: 0 20px 40px rgba(0, 0, 0, 0.3);
+        width: 100%;
+        max-width: 600px;
+        position: relative;
+        overflow: hidden;
+    }
+
+    .auth-card::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        height: 3px;
+        background: linear-gradient(90deg, #a855f7, #ec4899);
+    }
+
+    .auth-header {
+        text-align: center;
+        margin-bottom: 2.5rem;
+    }
+
+    .auth-icon {
+        width: 80px;
+        height: 80px;
+        background: linear-gradient(135deg, #a855f7, #ec4899);
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin: 0 auto 1.5rem;
+        font-size: 2rem;
+        color: white;
+        box-shadow: 0 10px 30px rgba(168, 85, 247, 0.3);
+    }
+
+    .auth-title {
+        font-size: 2rem;
+        font-weight: 700;
+        background: linear-gradient(135deg, #a855f7, #ec4899);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        background-clip: text;
+        margin-bottom: 0.5rem;
+    }
+
+    .auth-subtitle {
+        color: #d1d5db;
+        font-size: 1rem;
+        opacity: 0.8;
+    }
+
+    .form-row {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 1rem;
+        margin-bottom: 1.5rem;
+    }
+
+    .form-group {
+        margin-bottom: 1.5rem;
+    }
+
+    .form-label {
+        display: block;
+        margin-bottom: 0.5rem;
+        color: #d1d5db;
+        font-weight: 500;
+        font-size: 0.9rem;
+    }
+
+    .form-control, .form-select {
+        width: 100%;
+        padding: 0.875rem 1rem;
+        background: rgba(17, 24, 39, 0.6);
+        border: 1px solid rgba(168, 85, 247, 0.3);
+        border-radius: 0.75rem;
+        color: white;
+        font-size: 1rem;
+        transition: all 0.3s ease;
+        backdrop-filter: blur(10px);
+    }
+
+    .form-control:focus, .form-select:focus {
+        outline: none;
+        border-color: #a855f7;
+        box-shadow: 0 0 0 3px rgba(168, 85, 247, 0.2);
+        background: rgba(17, 24, 39, 0.8);
+    }
+
+    .form-control::placeholder {
+        color: #9ca3af;
+    }
+
+    .form-select option {
+        background: #1f2937;
+        color: white;
+    }
+
+    .user-type-selector {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 1rem;
+        margin-bottom: 1.5rem;
+    }
+
+    .user-type-option {
+        padding: 1rem;
+        background: rgba(17, 24, 39, 0.6);
+        border: 2px solid rgba(168, 85, 247, 0.3);
+        border-radius: 0.75rem;
+        text-align: center;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        position: relative;
+    }
+
+    .user-type-option:hover {
+        border-color: #a855f7;
+        background: rgba(168, 85, 247, 0.1);
+    }
+
+    .user-type-option.selected {
+        border-color: #a855f7;
+        background: rgba(168, 85, 247, 0.2);
+    }
+
+    .user-type-option input[type="radio"] {
+        display: none;
+    }
+
+    .user-type-icon {
+        font-size: 2rem;
+        margin-bottom: 0.5rem;
+        color: #a855f7;
+    }
+
+    .user-type-title {
+        font-weight: 600;
+        color: white;
+        margin-bottom: 0.25rem;
+    }
+
+    .user-type-desc {
+        font-size: 0.8rem;
+        color: #9ca3af;
+    }
+
+    .form-check {
+        display: flex;
+        align-items: flex-start;
+        gap: 0.75rem;
+        margin-bottom: 1.5rem;
+    }
+
+    .form-check-input {
+        width: 18px;
+        height: 18px;
+        background: rgba(17, 24, 39, 0.6);
+        border: 1px solid rgba(168, 85, 247, 0.3);
+        border-radius: 0.25rem;
+        cursor: pointer;
+        margin-top: 0.125rem;
+        flex-shrink: 0;
+    }
+
+    .form-check-input:checked {
+        background: linear-gradient(135deg, #a855f7, #ec4899);
+        border-color: #a855f7;
+    }
+
+    .form-check-label {
+        color: #d1d5db;
+        font-size: 0.9rem;
+        cursor: pointer;
+        line-height: 1.4;
+    }
+
+    .btn-auth {
+        width: 100%;
+        padding: 1rem;
+        background: linear-gradient(135deg, #a855f7, #ec4899);
+        border: none;
+        border-radius: 0.75rem;
+        color: white;
+        font-weight: 600;
+        font-size: 1rem;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        margin-bottom: 1.5rem;
+    }
+
+    .btn-auth:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 10px 30px rgba(168, 85, 247, 0.4);
+    }
+
+    .auth-link {
+        color: #a855f7;
+        text-decoration: none;
+        font-weight: 500;
+        transition: color 0.3s ease;
+    }
+
+    .auth-link:hover {
+        color: #ec4899;
+    }
+
+    .auth-divider {
+        margin: 1.5rem 0;
+        text-align: center;
+        position: relative;
+    }
+
+    .auth-divider::before {
+        content: '';
+        position: absolute;
+        top: 50%;
+        left: 0;
+        right: 0;
+        height: 1px;
+        background: linear-gradient(90deg, transparent, rgba(168, 85, 247, 0.3), transparent);
+    }
+
+    .auth-divider span {
+        background: rgba(31, 41, 55, 0.8);
+        padding: 0 1rem;
+        color: #9ca3af;
+        font-size: 0.9rem;
+    }
+
+    .auth-footer {
+        text-align: center;
+        color: #9ca3af;
+        font-size: 0.9rem;
+    }
+
+    @media (max-width: 768px) {
+        .auth-card {
+            padding: 2rem;
+            margin: 1rem;
+        }
+        
+        .form-row {
+            grid-template-columns: 1fr;
+        }
+        
+        .user-type-selector {
+            grid-template-columns: 1fr;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="auth-container">
+    <div class="container">
+        <div class="auth-card">
+            <div class="auth-header">
+                <div class="auth-icon">
+                    <i class="fas fa-user-plus"></i>
+                </div>
+                <h1 class="auth-title">Join Learnova</h1>
+                <p class="auth-subtitle">Create your account and start your learning journey</p>
+            </div>
+            
+            <form method="post">
+                {% csrf_token %}
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="first_name" class="form-label">First Name</label>
+                        <input type="text" class="form-control" id="first_name" name="first_name" placeholder="John" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="last_name" class="form-label">Last Name</label>
+                        <input type="text" class="form-control" id="last_name" name="last_name" placeholder="Doe" required>
+                    </div>
+                </div>
+                
+                <div class="form-group">
+                    <label for="username" class="form-label">Username</label>
+                    <input type="text" class="form-control" id="username" name="username" placeholder="johndoe" required>
+                </div>
+                
+                <div class="form-group">
+                    <label for="email" class="form-label">Email Address</label>
+                    <input type="email" class="form-control" id="email" name="email" placeholder="john@example.com" required>
+                </div>
+                
+                <div class="form-group">
+                    <label class="form-label">I am a</label>
+                    <div class="user-type-selector">
+                        <label class="user-type-option selected" for="student">
+                            <input type="radio" id="student" name="user_type" value="student" checked>
+                            <div class="user-type-icon">
+                                <i class="fas fa-graduation-cap"></i>
+                            </div>
+                            <div class="user-type-title">Student</div>
+                            <div class="user-type-desc">Learn from courses</div>
+                        </label>
+                        <label class="user-type-option" for="instructor">
+                            <input type="radio" id="instructor" name="user_type" value="instructor">
+                            <div class="user-type-icon">
+                                <i class="fas fa-chalkboard-teacher"></i>
+                            </div>
+                            <div class="user-type-title">Instructor</div>
+                            <div class="user-type-desc">Teach and create courses</div>
+                        </label>
+                    </div>
+                </div>
+                
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="password" class="form-label">Password</label>
+                        <input type="password" class="form-control" id="password" name="password" placeholder="••••••••" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="password_confirm" class="form-label">Confirm Password</label>
+                        <input type="password" class="form-control" id="password_confirm" name="password_confirm" placeholder="••••••••" required>
+                    </div>
+                </div>
+                
+                <div class="form-check">
+                    <input type="checkbox" class="form-check-input" id="terms" required>
+                    <label class="form-check-label" for="terms">
+                        I agree to the <a href="#" class="auth-link">Terms of Service</a> and <a href="#" class="auth-link">Privacy Policy</a>
+                    </label>
+                </div>
+                
+                <button type="submit" class="btn-auth">
+                    <i class="fas fa-user-plus me-2"></i>Create Account
+                </button>
+            </form>
+            
+            <div class="auth-divider">
+                <span>Already have an account?</span>
+            </div>
+            
+            <div class="auth-footer">
+                <p><a href="{% url 'login' %}" class="auth-link">Sign in to your account</a></p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    // User type selector
+    document.querySelectorAll('input[name="user_type"]').forEach(radio => {
+        radio.addEventListener('change', function() {
+            document.querySelectorAll('.user-type-option').forEach(option => {
+                option.classList.remove('selected');
+            });
+            this.closest('.user-type-option').classList.add('selected');
+        });
+    });
+</script>
+{% endblock %}

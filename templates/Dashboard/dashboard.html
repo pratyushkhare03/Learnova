@@ -1,0 +1,811 @@
+{% extends 'base.html' %}
+
+{% block title %}Dashboard - Learnova{% endblock %}
+
+{% block extra_css %}
+<style>
+    :root {
+        --primary: #a855f7;
+        --primary-dark: #8b3fc7;
+        --accent: #ec4899;
+        --accent-light: #f472b6;
+        --bg-dark: #0f172a;
+        --bg-secondary: #1e293b;
+        --text-primary: #f1f5f9;
+        --text-secondary: #cbd5e1;
+        --border-color: rgba(168, 85, 247, 0.15);
+        --success: #22c55e;
+        --warning: #f59e0b;
+        --info: #3b82f6;
+    }
+
+    * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+    }
+
+    body {
+        background-color: var(--bg-dark);
+        color: var(--text-primary);
+        line-height: 1.6;
+        font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    }
+
+    /* ========== DASHBOARD LAYOUT ========== */
+    .dashboard-container {
+        padding: 2rem;
+        min-height: calc(100vh - 100px);
+        max-width: 1400px;
+        margin: 0 auto;
+    }
+
+    .dashboard-grid {
+        display: grid;
+        grid-template-columns: 280px 1fr;
+        gap: 2rem;
+    }
+
+    /* ========== SIDEBAR ========== */
+    .sidebar {
+        height: fit-content;
+        position: sticky;
+        top: 100px;
+    }
+
+    .sidebar-card {
+        background: rgba(30, 41, 59, 0.6);
+        border: 1px solid var(--border-color);
+        border-radius: 0.75rem;
+        padding: 1.75rem;
+    }
+
+    .profile-section {
+        text-align: center;
+        margin-bottom: 1.75rem;
+        padding-bottom: 1.5rem;
+        border-bottom: 1px solid var(--border-color);
+    }
+
+    .profile-avatar {
+        width: 80px;
+        height: 80px;
+        border-radius: 50%;
+        object-fit: cover;
+        border: 2px solid var(--primary);
+        margin: 0 auto 1rem;
+        display: block;
+    }
+
+    .profile-avatar-placeholder {
+        width: 80px;
+        height: 80px;
+        background: linear-gradient(135deg, #a855f7, #ec4899);
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin: 0 auto 1rem;
+        font-size: 2rem;
+        color: white;
+        border: 2px solid var(--primary);
+    }
+
+    .profile-name {
+        font-size: 1.1rem;
+        font-weight: 600;
+        color: var(--text-primary);
+        margin-bottom: 0.25rem;
+    }
+
+    .profile-role {
+        color: var(--primary);
+        font-size: 0.85rem;
+        font-weight: 500;
+    }
+
+    .sidebar-nav {
+        list-style: none;
+        padding: 0;
+        margin: 0;
+    }
+
+    .sidebar-nav-item {
+        margin-bottom: 0.25rem;
+    }
+
+    .sidebar-nav-link {
+        display: flex;
+        align-items: center;
+        padding: 0.75rem 1rem;
+        color: var(--text-secondary);
+        text-decoration: none;
+        border-radius: 0.5rem;
+        transition: all 0.3s ease;
+        font-weight: 500;
+        font-size: 0.95rem;
+    }
+
+    .sidebar-nav-link:hover {
+        background: rgba(168, 85, 247, 0.1);
+        color: var(--primary);
+    }
+
+    .sidebar-nav-link.active {
+        background: rgba(168, 85, 247, 0.15);
+        color: var(--primary);
+        border-left: 3px solid var(--primary);
+        padding-left: calc(1rem - 3px);
+    }
+
+    .sidebar-nav-link i {
+        width: 20px;
+        margin-right: 0.75rem;
+        text-align: center;
+    }
+
+    .nav-badge {
+        background: linear-gradient(135deg, #ef4444, #dc2626);
+        color: white;
+        font-size: 0.65rem;
+        padding: 0.15rem 0.5rem;
+        border-radius: 1rem;
+        margin-left: auto;
+        font-weight: 600;
+    }
+
+    /* ========== MAIN CONTENT ========== */
+    .main-content {
+        display: flex;
+        flex-direction: column;
+        gap: 2rem;
+    }
+
+    .welcome-section {
+        margin-bottom: 0.5rem;
+    }
+
+    .welcome-title {
+        font-size: 2.2rem;
+        font-weight: 700;
+        line-height: 1.2;
+        background: linear-gradient(135deg, #a855f7, #ec4899);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        background-clip: text;
+        margin-bottom: 0.5rem;
+    }
+
+    .welcome-subtitle {
+        color: var(--text-secondary);
+        font-size: 1rem;
+    }
+
+    /* ========== STATS GRID ========== */
+    .stats-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+        gap: 1.5rem;
+    }
+
+    .stat-card {
+        background: rgba(30, 41, 59, 0.6);
+        border: 1px solid var(--border-color);
+        border-radius: 0.75rem;
+        padding: 1.75rem;
+        transition: all 0.3s ease;
+        position: relative;
+        overflow: hidden;
+    }
+
+    .stat-card::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 3px;
+        background: var(--gradient);
+    }
+
+    .stat-card.primary::before { --gradient: linear-gradient(90deg, #a855f7, #ec4899); }
+    .stat-card.success::before { --gradient: linear-gradient(90deg, #22c55e, #16a34a); }
+    .stat-card.warning::before { --gradient: linear-gradient(90deg, #f59e0b, #d97706); }
+    .stat-card.info::before { --gradient: linear-gradient(90deg, #3b82f6, #2563eb); }
+
+    .stat-card:hover {
+        border-color: var(--primary);
+        background: rgba(30, 41, 59, 0.8);
+        transform: translateY(-3px);
+    }
+
+    .stat-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-start;
+    }
+
+    .stat-value {
+        font-size: 2.2rem;
+        font-weight: 700;
+        color: var(--text-primary);
+        line-height: 1;
+    }
+
+    .stat-label {
+        color: var(--text-secondary);
+        font-size: 0.85rem;
+        font-weight: 500;
+        margin-top: 0.5rem;
+    }
+
+    .stat-icon {
+        width: 50px;
+        height: 50px;
+        border-radius: 0.5rem;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1.5rem;
+        color: white;
+    }
+
+    .stat-icon.primary { background: linear-gradient(135deg, #a855f7, #ec4899); }
+    .stat-icon.success { background: linear-gradient(135deg, #22c55e, #16a34a); }
+    .stat-icon.warning { background: linear-gradient(135deg, #f59e0b, #d97706); }
+    .stat-icon.info { background: linear-gradient(135deg, #3b82f6, #2563eb); }
+
+    /* ========== CONTENT GRID ========== */
+    .content-grid {
+        display: grid;
+        grid-template-columns: 2fr 1fr;
+        gap: 2rem;
+    }
+
+    .content-card {
+        background: rgba(30, 41, 59, 0.6);
+        border: 1px solid var(--border-color);
+        border-radius: 0.75rem;
+        overflow: hidden;
+        transition: all 0.3s ease;
+    }
+
+    .content-card:hover {
+        border-color: var(--primary);
+        background: rgba(30, 41, 59, 0.8);
+    }
+
+    .card-header {
+        padding: 1.5rem;
+        border-bottom: 1px solid var(--border-color);
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+    }
+
+    .card-title {
+        font-size: 1.15rem;
+        font-weight: 600;
+        color: var(--text-primary);
+        margin: 0;
+    }
+
+    .btn-link {
+        color: var(--primary);
+        text-decoration: none;
+        font-weight: 500;
+        font-size: 0.85rem;
+        transition: color 0.3s ease;
+    }
+
+    .btn-link:hover {
+        color: var(--accent);
+    }
+
+    .card-body {
+        padding: 1.5rem;
+    }
+
+    /* ========== COURSE ITEM ========== */
+    .course-item {
+        display: flex;
+        align-items: center;
+        gap: 1rem;
+        padding: 1rem 0;
+        border-bottom: 1px solid rgba(168, 85, 247, 0.1);
+    }
+
+    .course-item:last-child {
+        border-bottom: none;
+    }
+
+    .course-thumbnail {
+        width: 60px;
+        height: 60px;
+        border-radius: 0.5rem;
+        object-fit: cover;
+        flex-shrink: 0;
+    }
+
+    .course-thumbnail-placeholder {
+        width: 60px;
+        height: 60px;
+        background: linear-gradient(135deg, #a855f7, #ec4899);
+        border-radius: 0.5rem;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: white;
+        flex-shrink: 0;
+    }
+
+    .course-info {
+        flex-grow: 1;
+        min-width: 0;
+    }
+
+    .course-title {
+        font-size: 0.95rem;
+        font-weight: 600;
+        color: var(--text-primary);
+        margin-bottom: 0.25rem;
+        line-height: 1.3;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+    }
+
+    .course-instructor {
+        font-size: 0.8rem;
+        color: var(--text-secondary);
+        margin-bottom: 0.5rem;
+    }
+
+    .progress-bar-container {
+        background: rgba(17, 24, 39, 0.8);
+        height: 5px;
+        border-radius: 2.5px;
+        overflow: hidden;
+    }
+
+    .progress-bar {
+        height: 100%;
+        background: linear-gradient(90deg, #a855f7, #ec4899);
+        border-radius: 2.5px;
+        transition: width 0.3s ease;
+    }
+
+    .course-progress {
+        text-align: right;
+        font-size: 0.8rem;
+        color: var(--primary);
+        font-weight: 600;
+        min-width: 35px;
+        flex-shrink: 0;
+    }
+
+    /* ========== EMPTY STATE ========== */
+    .empty-state {
+        text-align: center;
+        padding: 2.5rem 1rem;
+        color: var(--text-secondary);
+    }
+
+    .empty-state i {
+        font-size: 2.5rem;
+        margin-bottom: 0.75rem;
+        opacity: 0.4;
+    }
+
+    .empty-state p {
+        margin-bottom: 1rem;
+        font-size: 0.95rem;
+    }
+
+    /* ========== GOAL ITEM ========== */
+    .goal-item {
+        margin-bottom: 1.25rem;
+    }
+
+    .goal-item:last-child {
+        margin-bottom: 0;
+    }
+
+    .goal-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 0.5rem;
+    }
+
+    .goal-title {
+        font-weight: 600;
+        color: var(--text-primary);
+        font-size: 0.9rem;
+    }
+
+    .goal-percentage {
+        color: var(--primary);
+        font-weight: 600;
+        font-size: 0.8rem;
+    }
+
+    /* ========== NOTIFICATION ITEM ========== */
+    .notification-item {
+        display: flex;
+        align-items: flex-start;
+        gap: 1rem;
+        padding: 1rem 0;
+        border-bottom: 1px solid rgba(168, 85, 247, 0.1);
+    }
+
+    .notification-item:last-child {
+        border-bottom: none;
+    }
+
+    .notification-icon {
+        width: 40px;
+        height: 40px;
+        background: linear-gradient(135deg, #a855f7, #ec4899);
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        flex-shrink: 0;
+        font-size: 0.9rem;
+        color: white;
+    }
+
+    .notification-content {
+        flex-grow: 1;
+        min-width: 0;
+    }
+
+    .notification-title {
+        font-size: 0.9rem;
+        font-weight: 600;
+        color: var(--text-primary);
+        margin-bottom: 0.25rem;
+    }
+
+    .notification-message {
+        font-size: 0.8rem;
+        color: var(--text-secondary);
+        margin-bottom: 0.25rem;
+        line-height: 1.4;
+    }
+
+    .notification-time {
+        font-size: 0.75rem;
+        color: var(--text-secondary);
+        opacity: 0.7;
+    }
+
+    /* ========== RESPONSIVE ========== */
+    @media (max-width: 1024px) {
+        .content-grid {
+            grid-template-columns: 1fr;
+        }
+
+        .dashboard-grid {
+            grid-template-columns: 250px 1fr;
+            gap: 1.5rem;
+        }
+    }
+
+    @media (max-width: 768px) {
+        .dashboard-container {
+            padding: 1.5rem;
+        }
+
+        .dashboard-grid {
+            grid-template-columns: 1fr;
+            gap: 1.5rem;
+        }
+
+        .sidebar {
+            position: static;
+            height: auto;
+        }
+
+        .stats-grid {
+            grid-template-columns: repeat(2, 1fr);
+            gap: 1rem;
+        }
+
+        .stat-card {
+            padding: 1.25rem;
+        }
+
+        .stat-value {
+            font-size: 1.75rem;
+        }
+
+        .welcome-title {
+            font-size: 1.75rem;
+        }
+
+        .card-body {
+            padding: 1rem;
+        }
+
+        .course-thumbnail {
+            width: 50px;
+            height: 50px;
+        }
+
+        .course-thumbnail-placeholder {
+            width: 50px;
+            height: 50px;
+        }
+    }
+
+    @media (max-width: 480px) {
+        .dashboard-container {
+            padding: 1rem;
+        }
+
+        .stats-grid {
+            grid-template-columns: 1fr;
+        }
+
+        .stat-card {
+            padding: 1rem;
+        }
+
+        .stat-value {
+            font-size: 1.5rem;
+        }
+
+        .welcome-title {
+            font-size: 1.5rem;
+        }
+
+        .card-title {
+            font-size: 1rem;
+        }
+
+        .course-item {
+            gap: 0.75rem;
+        }
+
+        .goal-item {
+            margin-bottom: 1rem;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="dashboard-container">
+    <div class="dashboard-grid">
+        <!-- Sidebar -->
+        <aside class="sidebar">
+            <div class="sidebar-card">
+                <div class="profile-section">
+                    {% if user.profile_picture %}
+                    <img src="{{ user.profile_picture.url }}" class="profile-avatar" alt="Profile">
+                    {% else %}
+                    <div class="profile-avatar-placeholder">
+                        <i class="fas fa-user"></i>
+                    </div>
+                    {% endif %}
+                    <div class="profile-name">{{ user.first_name }} {{ user.last_name }}</div>
+                    <div class="profile-role">{{ user.get_user_type_display }}</div>
+                </div>
+                
+                <nav>
+                    <ul class="sidebar-nav">
+                        <li class="sidebar-nav-item">
+                            <a class="sidebar-nav-link active" href="{% url 'dashboard' %}">
+                                <i class="fas fa-tachometer-alt"></i>Dashboard
+                            </a>
+                        </li>
+                        <li class="sidebar-nav-item">
+                            <a class="sidebar-nav-link" href="{% url 'my_courses' %}">
+                                <i class="fas fa-book"></i>My Courses
+                            </a>
+                        </li>
+                        <li class="sidebar-nav-item">
+                            <a class="sidebar-nav-link" href="{% url 'notifications' %}">
+                                <i class="fas fa-bell"></i>Notifications
+                                {% if unread_notifications %}
+                                <span class="nav-badge">{{ unread_notifications.count }}</span>
+                                {% endif %}
+                            </a>
+                        </li>
+                        <li class="sidebar-nav-item">
+                            <a class="sidebar-nav-link" href="{% url 'goals' %}">
+                                <i class="fas fa-target"></i>Goals
+                            </a>
+                        </li>
+                        <li class="sidebar-nav-item">
+                            <a class="sidebar-nav-link" href="{% url 'bookmarks' %}">
+                                <i class="fas fa-bookmark"></i>Bookmarks
+                            </a>
+                        </li>
+                        <li class="sidebar-nav-item">
+                            <a class="sidebar-nav-link" href="{% url 'certificates' %}">
+                                <i class="fas fa-certificate"></i>Certificates
+                            </a>
+                        </li>
+                        <li class="sidebar-nav-item">
+                            <a class="sidebar-nav-link" href="{% url 'analytics' %}">
+                                <i class="fas fa-chart-bar"></i>Analytics
+                            </a>
+                        </li>
+                        <li class="sidebar-nav-item">
+                            <a class="sidebar-nav-link" href="{% url 'dashboard_settings' %}">
+                                <i class="fas fa-cog"></i>Settings
+                            </a>
+                        </li>
+                    </ul>
+                </nav>
+            </div>
+        </aside>
+        
+        <!-- Main Content -->
+        <main class="main-content">
+            <!-- Welcome Section -->
+            <div class="welcome-section">
+                <h1 class="welcome-title">Welcome back, {{ user.first_name }}!</h1>
+                <p class="welcome-subtitle">Here's what's happening with your learning journey.</p>
+            </div>
+            
+            <!-- Stats Cards -->
+            <div class="stats-grid">
+                <div class="stat-card primary">
+                    <div class="stat-header">
+                        <div>
+                            <div class="stat-value">{{ total_courses }}</div>
+                            <div class="stat-label">Total Courses</div>
+                        </div>
+                        <div class="stat-icon primary">
+                            <i class="fas fa-book"></i>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="stat-card success">
+                    <div class="stat-header">
+                        <div>
+                            <div class="stat-value">{{ completed_courses }}</div>
+                            <div class="stat-label">Completed</div>
+                        </div>
+                        <div class="stat-icon success">
+                            <i class="fas fa-check-circle"></i>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="stat-card warning">
+                    <div class="stat-header">
+                        <div>
+                            <div class="stat-value">{{ in_progress_courses }}</div>
+                            <div class="stat-label">In Progress</div>
+                        </div>
+                        <div class="stat-icon warning">
+                            <i class="fas fa-clock"></i>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="stat-card info">
+                    <div class="stat-header">
+                        <div>
+                            <div class="stat-value">{{ total_study_time }}</div>
+                            <div class="stat-label">Minutes This Week</div>
+                        </div>
+                        <div class="stat-icon info">
+                            <i class="fas fa-stopwatch"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Content Grid -->
+            <div class="content-grid">
+                <!-- Recent Courses -->
+                <div class="content-card">
+                    <div class="card-header">
+                        <h2 class="card-title">Recent Courses</h2>
+                        <a href="{% url 'my_courses' %}" class="btn-link">View All</a>
+                    </div>
+                    <div class="card-body">
+                        {% if recent_courses %}
+                        {% for enrollment in recent_courses %}
+                        <div class="course-item">
+                            {% if enrollment.course.thumbnail %}
+                            <img src="{{ enrollment.course.thumbnail.url }}" class="course-thumbnail" alt="{{ enrollment.course.title }}">
+                            {% else %}
+                            <div class="course-thumbnail-placeholder">
+                                <i class="fas fa-book"></i>
+                            </div>
+                            {% endif %}
+                            
+                            <div class="course-info">
+                                <div class="course-title">{{ enrollment.course.title }}</div>
+                                <div class="course-instructor">{{ enrollment.course.instructor.first_name }} {{ enrollment.course.instructor.last_name }}</div>
+                                <div class="progress-bar-container">
+                                    <div class="progress-bar" style="width: {{ enrollment.progress_percentage }}%"></div>
+                                </div>
+                            </div>
+                            
+                            <div class="course-progress">{{ enrollment.progress_percentage }}%</div>
+                        </div>
+                        {% endfor %}
+                        {% else %}
+                        <div class="empty-state">
+                            <i class="fas fa-book"></i>
+                            <p>No courses enrolled yet.</p>
+                            <a href="{% url 'course_list' %}" class="btn-link">Browse Courses</a>
+                        </div>
+                        {% endif %}
+                    </div>
+                </div>
+                
+                <!-- Sidebar Content -->
+                <div style="display: flex; flex-direction: column; gap: 1.5rem;">
+                    <!-- Active Goals -->
+                    <div class="content-card">
+                        <div class="card-header">
+                            <h3 class="card-title">Active Goals</h3>
+                            <a href="{% url 'goals' %}" class="btn-link">View All</a>
+                        </div>
+                        <div class="card-body">
+                            {% if active_goals %}
+                            {% for goal in active_goals %}
+                            <div class="goal-item">
+                                <div class="goal-header">
+                                    <span class="goal-title">{{ goal.title }}</span>
+                                    <span class="goal-percentage">{{ goal.progress_percentage }}%</span>
+                                </div>
+                                <div class="progress-bar-container">
+                                    <div class="progress-bar" style="width: {{ goal.progress_percentage }}%"></div>
+                                </div>
+                            </div>
+                            {% endfor %}
+                            {% else %}
+                            <div class="empty-state">
+                                <i class="fas fa-target"></i>
+                                <p>No active goals.</p>
+                                <a href="{% url 'create_goal' %}" class="btn-link">Create Goal</a>
+                            </div>
+                            {% endif %}
+                        </div>
+                    </div>
+                    
+                    <!-- Recent Notifications -->
+                    <div class="content-card">
+                        <div class="card-header">
+                            <h3 class="card-title">Notifications</h3>
+                            <a href="{% url 'notifications' %}" class="btn-link">View All</a>
+                        </div>
+                        <div class="card-body">
+                            {% if unread_notifications %}
+                            {% for notification in unread_notifications %}
+                            <div class="notification-item">
+                                <div class="notification-icon">
+                                    <i class="fas fa-bell"></i>
+                                </div>
+                                <div class="notification-content">
+                                    <div class="notification-title">{{ notification.title }}</div>
+                                    <div class="notification-message">{{ notification.message|truncatewords:10 }}</div>
+                                    <div class="notification-time">{{ notification.created_at|timesince }} ago</div>
+                                </div>
+                            </div>
+                            {% endfor %}
+                            {% else %}
+                            <div class="empty-state">
+                                <i class="fas fa-bell"></i>
+                                <p>No new notifications.</p>
+                            </div>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+</div>
+{% endblock %}

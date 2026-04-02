@@ -1,0 +1,393 @@
+{% extends 'base.html' %}
+
+{% block title %}Upload Resource - Learnova{% endblock %}
+
+{% block extra_css %}
+<style>
+    .upload-container {
+        padding: 2rem 1.5rem;
+        max-width: 800px;
+        margin: 0 auto;
+        position: relative;
+        z-index: 1;
+    }
+
+    .upload-header {
+        text-align: center;
+        margin-bottom: 3rem;
+    }
+
+    .upload-title {
+        font-size: 2.5rem;
+        font-weight: 700;
+        background: linear-gradient(135deg, #6366f1, #8b5cf6);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        background-clip: text;
+        margin-bottom: 1rem;
+    }
+
+    .upload-subtitle {
+        color: #94a3b8;
+        font-size: 1.125rem;
+        margin-bottom: 2rem;
+    }
+
+    .upload-form {
+        background: rgba(15, 23, 42, 0.8);
+        backdrop-filter: blur(16px);
+        border: 1px solid rgba(99, 102, 241, 0.2);
+        border-radius: 1rem;
+        padding: 2rem;
+        position: relative;
+        overflow: hidden;
+    }
+
+    .upload-form::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        height: 2px;
+        background: linear-gradient(90deg, transparent, #6366f1, #8b5cf6, transparent);
+    }
+
+    .form-group {
+        margin-bottom: 1.5rem;
+    }
+
+    .form-label {
+        display: block;
+        color: #e2e8f0;
+        font-weight: 500;
+        margin-bottom: 0.5rem;
+    }
+
+    .form-label.required::after {
+        content: ' *';
+        color: #ef4444;
+    }
+
+    .form-input,
+    .form-select,
+    .form-textarea {
+        width: 100%;
+        padding: 0.75rem 1rem;
+        background: rgba(15, 23, 42, 0.6);
+        border: 2px solid rgba(99, 102, 241, 0.3);
+        border-radius: 0.5rem;
+        color: #e2e8f0;
+        font-size: 0.9375rem;
+        outline: none;
+        transition: all 0.3s ease;
+        backdrop-filter: blur(10px);
+    }
+
+    .form-input:focus,
+    .form-select:focus,
+    .form-textarea:focus {
+        border-color: #6366f1;
+        box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.15);
+        background: rgba(15, 23, 42, 0.8);
+    }
+
+    .form-textarea {
+        resize: vertical;
+        min-height: 100px;
+    }
+
+    .file-upload-area {
+        border: 2px dashed rgba(99, 102, 241, 0.3);
+        border-radius: 0.75rem;
+        padding: 2rem;
+        text-align: center;
+        background: rgba(15, 23, 42, 0.4);
+        transition: all 0.3s ease;
+        cursor: pointer;
+        position: relative;
+    }
+
+    .file-upload-area:hover,
+    .file-upload-area.dragover {
+        border-color: #6366f1;
+        background: rgba(99, 102, 241, 0.1);
+    }
+
+    .file-upload-icon {
+        font-size: 3rem;
+        color: #6366f1;
+        margin-bottom: 1rem;
+    }
+
+    .file-upload-text {
+        color: #e2e8f0;
+        font-size: 1.125rem;
+        margin-bottom: 0.5rem;
+    }
+
+    .file-upload-hint {
+        color: #94a3b8;
+        font-size: 0.875rem;
+    }
+
+    .file-input {
+        position: absolute;
+        opacity: 0;
+        width: 100%;
+        height: 100%;
+        cursor: pointer;
+    }
+
+    .file-selected {
+        background: rgba(34, 197, 94, 0.1);
+        border-color: #22c55e;
+        color: #22c55e;
+    }
+
+    .form-row {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 1rem;
+    }
+
+    .btn-upload {
+        background: linear-gradient(135deg, #6366f1, #8b5cf6);
+        color: white;
+        border: none;
+        padding: 1rem 2rem;
+        border-radius: 0.75rem;
+        font-weight: 600;
+        font-size: 1rem;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        width: 100%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 0.5rem;
+    }
+
+    .btn-upload:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 10px 30px rgba(99, 102, 241, 0.4);
+    }
+
+    .btn-upload:disabled {
+        opacity: 0.6;
+        cursor: not-allowed;
+        transform: none;
+    }
+
+    .upload-guidelines {
+        background: rgba(99, 102, 241, 0.1);
+        border: 1px solid rgba(99, 102, 241, 0.2);
+        border-radius: 0.75rem;
+        padding: 1.5rem;
+        margin-top: 2rem;
+    }
+
+    .guidelines-title {
+        color: #e2e8f0;
+        font-weight: 600;
+        margin-bottom: 1rem;
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+    }
+
+    .guidelines-list {
+        color: #cbd5e1;
+        font-size: 0.875rem;
+        line-height: 1.6;
+    }
+
+    .guidelines-list li {
+        margin-bottom: 0.5rem;
+    }
+
+    @media (max-width: 768px) {
+        .upload-container {
+            padding: 1rem;
+        }
+        
+        .form-row {
+            grid-template-columns: 1fr;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="upload-container">
+    <div class="upload-header">
+        <h1 class="upload-title">Upload Resource</h1>
+        <p class="upload-subtitle">Share your academic resources with the community</p>
+    </div>
+
+    <form method="post" enctype="multipart/form-data" class="upload-form" id="uploadForm">
+        {% csrf_token %}
+        
+        <div class="form-group">
+            <label for="title" class="form-label required">Resource Title</label>
+            <input type="text" id="title" name="title" class="form-input" 
+                   placeholder="Enter a descriptive title for your resource" required>
+        </div>
+
+        <div class="form-group">
+            <label for="description" class="form-label">Description</label>
+            <textarea id="description" name="description" class="form-textarea" 
+                      placeholder="Provide a brief description of the resource content"></textarea>
+        </div>
+
+        <div class="form-row">
+            <div class="form-group">
+                <label for="subject" class="form-label required">Subject</label>
+                <select id="subject" name="subject" class="form-select" required>
+                    <option value="">Select Subject</option>
+                    {% for subject in subjects %}
+                    <option value="{{ subject.id }}">{{ subject.code }} - {{ subject.name }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label for="module" class="form-label">Module</label>
+                <select id="module" name="module" class="form-select">
+                    <option value="">Select Module (Optional)</option>
+                </select>
+            </div>
+        </div>
+
+        <div class="form-row">
+            <div class="form-group">
+                <label for="resource_type" class="form-label required">Resource Type</label>
+                <select id="resource_type" name="resource_type" class="form-select" required>
+                    {% for type_key, type_label in resource_types %}
+                    <option value="{{ type_key }}">{{ type_label }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label for="academic_year" class="form-label">Academic Year</label>
+                <input type="text" id="academic_year" name="academic_year" class="form-input" 
+                       placeholder="e.g., 2024-25">
+            </div>
+        </div>
+
+        <div class="form-group">
+            <label for="tags" class="form-label">Tags</label>
+            <input type="text" id="tags" name="tags" class="form-input" 
+                   placeholder="Enter comma-separated tags (e.g., important, exam, theory)">
+        </div>
+
+        <div class="form-group">
+            <label class="form-label required">Upload File</label>
+            <div class="file-upload-area" id="fileUploadArea">
+                <input type="file" id="file" name="file" class="file-input" 
+                       accept=".pdf,.doc,.docx,.ppt,.pptx,.txt,.jpg,.jpeg,.png" required>
+                <div class="file-upload-content">
+                    <i class="fas fa-cloud-upload-alt file-upload-icon"></i>
+                    <div class="file-upload-text">Click to select file or drag and drop</div>
+                    <div class="file-upload-hint">Supported formats: PDF, DOC, DOCX, PPT, PPTX, TXT, JPG, PNG (Max: 50MB)</div>
+                </div>
+            </div>
+        </div>
+
+        <button type="submit" class="btn-upload" id="uploadBtn">
+            <i class="fas fa-upload"></i>
+            Upload Resource
+        </button>
+    </form>
+
+    <div class="upload-guidelines">
+        <h3 class="guidelines-title">
+            <i class="fas fa-info-circle"></i>
+            Upload Guidelines
+        </h3>
+        <ul class="guidelines-list">
+            <li>Ensure your resource is relevant to the selected subject and module</li>
+            <li>Use clear, descriptive titles that help others find your resource</li>
+            <li>Only upload content you have the right to share</li>
+            <li>Resources are reviewed before being made public</li>
+            <li>Maximum file size is 50MB</li>
+            <li>Use appropriate tags to improve discoverability</li>
+        </ul>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    // Subject change handler
+    document.getElementById('subject').addEventListener('change', function() {
+        const subjectId = this.value;
+        const moduleSelect = document.getElementById('module');
+        
+        // Clear modules
+        moduleSelect.innerHTML = '<option value="">Select Module (Optional)</option>';
+        
+        if (subjectId) {
+            // Fetch modules for selected subject
+            fetch(`/api/modules/${subjectId}/`)
+                .then(response => response.json())
+                .then(data => {
+                    if (data.success) {
+                        data.modules.forEach(module => {
+                            const option = document.createElement('option');
+                            option.value = module.id;
+                            option.textContent = module.name;
+                            moduleSelect.appendChild(option);
+                        });
+                    }
+                })
+                .catch(error => console.error('Error fetching modules:', error));
+        }
+    });
+
+    // File upload handling
+    const fileUploadArea = document.getElementById('fileUploadArea');
+    const fileInput = document.getElementById('file');
+    const uploadBtn = document.getElementById('uploadBtn');
+
+    fileInput.addEventListener('change', function() {
+        const file = this.files[0];
+        if (file) {
+            const fileSize = (file.size / (1024 * 1024)).toFixed(2);
+            fileUploadArea.classList.add('file-selected');
+            fileUploadArea.querySelector('.file-upload-text').textContent = `Selected: ${file.name} (${fileSize} MB)`;
+            fileUploadArea.querySelector('.file-upload-hint').textContent = 'File ready for upload';
+            fileUploadArea.querySelector('.file-upload-icon').className = 'fas fa-check-circle file-upload-icon';
+        }
+    });
+
+    // Drag and drop
+    fileUploadArea.addEventListener('dragover', function(e) {
+        e.preventDefault();
+        this.classList.add('dragover');
+    });
+
+    fileUploadArea.addEventListener('dragleave', function(e) {
+        e.preventDefault();
+        this.classList.remove('dragover');
+    });
+
+    fileUploadArea.addEventListener('drop', function(e) {
+        e.preventDefault();
+        this.classList.remove('dragover');
+        
+        const files = e.dataTransfer.files;
+        if (files.length > 0) {
+            fileInput.files = files;
+            fileInput.dispatchEvent(new Event('change'));
+        }
+    });
+
+    // Form submission
+    document.getElementById('uploadForm').addEventListener('submit', function() {
+        uploadBtn.disabled = true;
+        uploadBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Uploading...';
+    });
+</script>
+{% endblock %}

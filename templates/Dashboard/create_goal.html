@@ -1,0 +1,294 @@
+{% extends 'base.html' %}
+
+{% block title %}Create Goal - Learnova{% endblock %}
+
+{% block extra_css %}
+<style>
+    .create-goal-container {
+        padding: 2rem 1.5rem;
+        max-width: 600px;
+        margin: 0 auto;
+    }
+
+    .form-card {
+        background: rgba(15, 23, 42, 0.8);
+        backdrop-filter: blur(16px);
+        border: 1px solid rgba(99, 102, 241, 0.2);
+        border-radius: 1rem;
+        padding: 2rem;
+    }
+
+    .form-header {
+        text-align: center;
+        margin-bottom: 2rem;
+    }
+
+    .form-title {
+        font-size: 2rem;
+        font-weight: 700;
+        background: linear-gradient(135deg, #6366f1, #8b5cf6);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        background-clip: text;
+        margin-bottom: 0.5rem;
+    }
+
+    .form-group {
+        margin-bottom: 1.5rem;
+    }
+
+    .form-label {
+        display: block;
+        margin-bottom: 0.5rem;
+        color: #e2e8f0;
+        font-weight: 500;
+    }
+
+    .form-control {
+        width: 100%;
+        padding: 0.75rem 1rem;
+        background: rgba(15, 23, 42, 0.6);
+        border: 1px solid rgba(99, 102, 241, 0.3);
+        border-radius: 0.5rem;
+        color: #e2e8f0;
+        font-size: 1rem;
+        transition: all 0.3s ease;
+    }
+
+    .form-control:focus {
+        outline: none;
+        border-color: #6366f1;
+        box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.1);
+        background: rgba(15, 23, 42, 0.8);
+    }
+
+    .form-control::placeholder {
+        color: #94a3b8;
+    }
+
+    .form-select {
+        background-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 20 20'%3e%3cpath stroke='%236b7280' stroke-linecap='round' stroke-linejoin='round' stroke-width='1.5' d='m6 8 4 4 4-4'/%3e%3c/svg%3e");
+        background-position: right 0.5rem center;
+        background-repeat: no-repeat;
+        background-size: 1.5em 1.5em;
+        padding-right: 2.5rem;
+    }
+
+    .form-help {
+        font-size: 0.875rem;
+        color: #94a3b8;
+        margin-top: 0.25rem;
+    }
+
+    .btn-submit {
+        background: linear-gradient(135deg, #6366f1, #8b5cf6);
+        color: white;
+        border: none;
+        padding: 0.875rem 2rem;
+        border-radius: 0.75rem;
+        font-weight: 600;
+        font-size: 1rem;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        width: 100%;
+    }
+
+    .btn-submit:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 8px 25px rgba(99, 102, 241, 0.4);
+    }
+
+    .btn-cancel {
+        background: transparent;
+        border: 1px solid rgba(99, 102, 241, 0.3);
+        color: #6366f1;
+        padding: 0.875rem 2rem;
+        border-radius: 0.75rem;
+        font-weight: 500;
+        text-decoration: none;
+        display: inline-block;
+        text-align: center;
+        transition: all 0.3s ease;
+        width: 100%;
+        margin-top: 1rem;
+    }
+
+    .btn-cancel:hover {
+        background: rgba(99, 102, 241, 0.1);
+        border-color: #6366f1;
+        color: #6366f1;
+    }
+
+    .goal-examples {
+        background: rgba(99, 102, 241, 0.05);
+        border: 1px solid rgba(99, 102, 241, 0.2);
+        border-radius: 0.75rem;
+        padding: 1rem;
+        margin-top: 1rem;
+    }
+
+    .goal-examples h4 {
+        color: #e2e8f0;
+        font-size: 0.9375rem;
+        margin-bottom: 0.75rem;
+    }
+
+    .goal-examples ul {
+        list-style: none;
+        padding: 0;
+        margin: 0;
+    }
+
+    .goal-examples li {
+        color: #cbd5e1;
+        font-size: 0.875rem;
+        margin-bottom: 0.5rem;
+        padding-left: 1.5rem;
+        position: relative;
+    }
+
+    .goal-examples li::before {
+        content: '•';
+        color: #6366f1;
+        position: absolute;
+        left: 0;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="create-goal-container">
+    <div class="form-card">
+        <div class="form-header">
+            <h1 class="form-title">Create Learning Goal</h1>
+            <p style="color: #94a3b8;">Set a specific, measurable goal to track your learning progress</p>
+        </div>
+
+        <form method="post">
+            {% csrf_token %}
+            
+            <div class="form-group">
+                <label for="title" class="form-label">Goal Title *</label>
+                <input type="text" id="title" name="title" class="form-control" 
+                       placeholder="e.g., Complete 3 courses this month" required>
+                <div class="form-help">Give your goal a clear, descriptive title</div>
+            </div>
+
+            <div class="form-group">
+                <label for="description" class="form-label">Description</label>
+                <textarea id="description" name="description" class="form-control" rows="3" 
+                          placeholder="Describe what you want to achieve and why it's important to you"></textarea>
+                <div class="form-help">Optional: Add more details about your goal</div>
+            </div>
+
+            <div class="form-group">
+                <label for="goal_type" class="form-label">Goal Type *</label>
+                <select id="goal_type" name="goal_type" class="form-control form-select" required>
+                    <option value="">Select goal type</option>
+                    <option value="daily_study">Daily Study Time</option>
+                    <option value="weekly_lessons">Weekly Lessons</option>
+                    <option value="monthly_courses">Monthly Courses</option>
+                    <option value="skill_mastery">Skill Mastery</option>
+                    <option value="certification">Certification</option>
+                </select>
+                <div class="form-help">Choose the type of goal you want to set</div>
+            </div>
+
+            <div class="form-group">
+                <label for="target_value" class="form-label">Target Value *</label>
+                <input type="number" id="target_value" name="target_value" class="form-control" 
+                       placeholder="e.g., 30 (minutes), 5 (lessons), 2 (courses)" min="1" required>
+                <div class="form-help">Enter the target number (minutes for study time, count for lessons/courses)</div>
+            </div>
+
+            <div class="form-group">
+                <label for="target_date" class="form-label">Target Date</label>
+                <input type="date" id="target_date" name="target_date" class="form-control">
+                <div class="form-help">Optional: Set a deadline for your goal</div>
+            </div>
+
+            <button type="submit" class="btn-submit">
+                <i class="fas fa-target me-2"></i>Create Goal
+            </button>
+
+            <a href="{% url 'goals' %}" class="btn-cancel">
+                <i class="fas fa-arrow-left me-2"></i>Back to Goals
+            </a>
+        </form>
+
+        <div class="goal-examples">
+            <h4><i class="fas fa-lightbulb me-2"></i>Goal Examples</h4>
+            <ul>
+                <li>Study for 30 minutes daily</li>
+                <li>Complete 5 lessons per week</li>
+                <li>Finish 2 courses this month</li>
+                <li>Master JavaScript fundamentals</li>
+                <li>Earn a Python certification</li>
+            </ul>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    // Set minimum date to today
+    document.getElementById('target_date').min = new Date().toISOString().split('T')[0];
+
+    // Update placeholder based on goal type
+    document.getElementById('goal_type').addEventListener('change', function() {
+        const targetValue = document.getElementById('target_value');
+        const helpText = targetValue.nextElementSibling;
+        
+        switch(this.value) {
+            case 'daily_study':
+                targetValue.placeholder = 'e.g., 30 (minutes per day)';
+                helpText.textContent = 'Enter daily study time in minutes';
+                break;
+            case 'weekly_lessons':
+                targetValue.placeholder = 'e.g., 5 (lessons per week)';
+                helpText.textContent = 'Enter number of lessons to complete per week';
+                break;
+            case 'monthly_courses':
+                targetValue.placeholder = 'e.g., 2 (courses per month)';
+                helpText.textContent = 'Enter number of courses to complete per month';
+                break;
+            case 'skill_mastery':
+                targetValue.placeholder = 'e.g., 1 (skill to master)';
+                helpText.textContent = 'Enter number of skills to master';
+                break;
+            case 'certification':
+                targetValue.placeholder = 'e.g., 1 (certification to earn)';
+                helpText.textContent = 'Enter number of certifications to earn';
+                break;
+            default:
+                targetValue.placeholder = 'Enter target value';
+                helpText.textContent = 'Enter the target number for your goal';
+        }
+    });
+
+    // Form validation
+    document.querySelector('form').addEventListener('submit', function(e) {
+        const title = document.getElementById('title').value.trim();
+        const goalType = document.getElementById('goal_type').value;
+        const targetValue = document.getElementById('target_value').value;
+
+        if (!title || !goalType || !targetValue) {
+            e.preventDefault();
+            alert('Please fill in all required fields.');
+            return;
+        }
+
+        if (parseInt(targetValue) < 1) {
+            e.preventDefault();
+            alert('Target value must be at least 1.');
+            return;
+        }
+
+        // Add loading state
+        const submitBtn = this.querySelector('button[type="submit"]');
+        submitBtn.innerHTML = '<i class="fas fa-spinner fa-spin me-2"></i>Creating Goal...';
+        submitBtn.disabled = true;
+    });
+</script>
+{% endblock %}
