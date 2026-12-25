@@ -25,7 +25,7 @@ SECRET_KEY = 'django-insecure-w2f95w*k7u$&^n*$kn5c5j%rgbn@$q(y8p9^1&y0vmq#^y=ebo
 # SECURITY WARNING: don't run with debug turned on in production!
 DEBUG = True
 
-ALLOWED_HOSTS = []
+ALLOWED_HOSTS = ["learnova-zrxj.onrender.com"]
 
 
 # Application definition
